@@ -1,0 +1,10 @@
+{
+    "adapterIdentifier": "fmadapter-portfolio_drift_mk3-9799725",
+    "author": "FinancialAdapterPOC",
+    "baseModelSignature": "9799725ff8e851184037110b422d891ad3b92ec1",
+    "creatorDefined": {},
+    "description": "Portfolio drift adapter Mk. 3 -- Mk. 1 natural distribution + 15% boundary cases. 3 epochs. Fixes Mk. 2 regression in the critical +/-1-3% drift range.",
+    "license": "",
+    "loraRank": 32,
+    "speculativeDecodingDraftTokenCount": 5
+}

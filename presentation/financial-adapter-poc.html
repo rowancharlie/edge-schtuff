@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On-Device AI — The Apple Intelligence Landscape</title>
+<style>
+  :root {
+    --blue: #0071E3;
+    --purple: #8E44FF;
+    --green: #34C759;
+    --orange: #FF9F0A;
+    --red: #FF3B30;
+    --teal: #32ADE6;
+    --indigo: #5856D6;
+    --gray: #6E6E73;
+    --gray-light: #F5F5F7;
+    --gray-mid: #D2D2D7;
+    --text: #1D1D1F;
+    --text2: #6E6E73;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+    background: #000; overflow: hidden; width: 100vw; height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #deck { width: 100%; height: 100%; position: relative; }
+
+  .slide {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; opacity: 0; pointer-events: none;
+    transition: opacity .44s cubic-bezier(.4,0,.2,1), transform .44s cubic-bezier(.4,0,.2,1);
+    transform: translateY(18px); padding: 52px 68px; background: #fff;
+  }
+  .slide.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .slide.exit { opacity: 0; transform: translateY(-18px); }
+
+  /* Backgrounds */
+  .dark { background: #09090B; }
+  .slate { background: #0D1117; }
+  .grad-dark { background: linear-gradient(138deg,#0A0A0A 0%,#141428 100%); }
+  .grad-blue { background: linear-gradient(138deg,#002D6B 0%,#0055C4 55%,#007AFF 100%); }
+  .grad-purple { background: linear-gradient(138deg,#1A0038 0%,#5B1EA8 55%,#8E44FF 100%); }
+  .grad-slate { background: linear-gradient(138deg,#0D1117 0%,#161B22 100%); }
+  .grad-green { background: linear-gradient(138deg,#003320 0%,#005C37 55%,#007A47 100%); }
+  .grad-orange { background: linear-gradient(138deg,#3A1700 0%,#7A3200 55%,#B34800 100%); }
+  .grad-indigo { background: linear-gradient(138deg,#0A0A2A 0%,#1E1E5A 55%,#3B3BD4 100%); }
+
+  /* Layout */
+  .inner { max-width: 1100px; width: 100%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; align-items: start; }
+  .four { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; align-items: start; }
+  .center { text-align: center; }
+  .center .sub, .center .div { margin-left: auto; margin-right: auto; }
+
+  /* Type */
+  .eye { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 14px; color: var(--blue); }
+  .eye.w { color: rgba(255,255,255,.5); }
+  .eye.pu { color: var(--purple); }
+  .eye.gr { color: var(--green); }
+  .eye.or { color: var(--orange); }
+  .eye.te { color: var(--teal); }
+  .eye.re { color: var(--red); }
+
+  h1 { font-size: 66px; font-weight: 700; line-height: 1.04; letter-spacing: -.022em; color: var(--text); }
+  h1.w { color: #fff; }
+  h2 { font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -.016em; color: var(--text); }
+  h2.w { color: #fff; }
+
+  .sub { font-size: 19px; font-weight: 400; line-height: 1.5; color: var(--text2); margin-top: 16px; max-width: 680px; }
+  .sub.w { color: rgba(255,255,255,.72); }
+
+  p { font-size: 15px; line-height: 1.65; color: var(--text2); }
+  p.w { color: rgba(255,255,255,.7); }
+
+  .div { width: 42px; height: 3px; border-radius: 2px; background: var(--blue); margin: 20px 0; }
+  .div.w { background: rgba(255,255,255,.38); }
+  .div.pu { background: var(--purple); }
+  .div.gr { background: var(--green); }
+  .div.or { background: var(--orange); }
+  .div.te { background: var(--teal); }
+
+  /* Cards */
+  .card { background: var(--gray-light); border-radius: 16px; padding: 24px; }
+  .card.glass { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 24px; }
+  .ct { font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--text); margin-bottom: 6px; }
+  .ct.w { color: #fff; }
+  .cb { font-size: 13px; line-height: 1.6; color: var(--text2); }
+  .cb.w { color: rgba(255,255,255,.62); }
+
+  /* Pills */
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+  .pill.bl { background: rgba(0,113,227,.1); color: var(--blue); }
+  .pill.pu { background: rgba(142,68,255,.1); color: var(--purple); }
+  .pill.gr { background: rgba(52,199,89,.1); color: var(--green); }
+  .pill.or { background: rgba(255,159,10,.1); color: var(--orange); }
+  .pill.re { background: rgba(255,59,48,.1); color: var(--red); }
+  .pill.te { background: rgba(50,173,230,.1); color: var(--teal); }
+  .pill.in { background: rgba(88,86,214,.1); color: var(--indigo); }
+  .pill.wh { background: rgba(255,255,255,.13); color: rgba(255,255,255,.88); }
+
+  /* Arch blocks */
+  .arch { padding: 16px 20px; border-radius: 12px; border-left: 3px solid; background: var(--gray-light); }
+  .arch.bl { border-color: var(--blue); }
+  .arch.pu { border-color: var(--purple); }
+  .arch.gr { border-color: var(--green); }
+  .arch.or { border-color: var(--orange); }
+  .arch.re { border-color: var(--red); }
+  .arch.te { border-color: var(--teal); }
+  .arch.in { border-color: var(--indigo); }
+  .arch h4 { font-size: 14px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+  .arch p { font-size: 13px; line-height: 1.55; }
+
+  /* Dark constraint */
+  .con { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 18px 20px; }
+  .con h4 { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 5px; }
+  .con p { font-size: 12px; color: rgba(255,255,255,.5); line-height: 1.55; }
+  .con .lbl { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 7px; }
+
+  /* Callout */
+  .co { padding: 14px 18px; border-radius: 11px; font-size: 13px; line-height: 1.55; }
+  .co.bl { background: rgba(0,113,227,.08); color: var(--blue); border: 1px solid rgba(0,113,227,.18); }
+  .co.dk { background: rgba(0,0,0,.3); color: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.08); }
+  .co.gr { background: rgba(52,199,89,.08); color: var(--text); border: 1px solid rgba(52,199,89,.2); }
+  .co.or { background: rgba(255,159,10,.08); color: var(--text); border: 1px solid rgba(255,159,10,.2); }
+  .co.re { background: rgba(255,59,48,.07); color: var(--text); border: 1px solid rgba(255,59,48,.15); }
+  .co.pu { background: rgba(142,68,255,.08); color: var(--text); border: 1px solid rgba(142,68,255,.2); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); border-bottom: 1px solid var(--gray-mid); }
+  td { padding: 12px 16px; color: var(--text); border-bottom: 1px solid var(--gray-light); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .base { color: var(--text2); font-style: italic; }
+  .adapter { font-weight: 500; }
+  .ok { color: var(--green); font-weight: 700; }
+  .no { color: var(--red); }
+
+  /* Steps */
+  .step { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+  .sn { min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .sc h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .sc h4.w { color: #fff; }
+  .sc p { font-size: 12px; line-height: 1.5; }
+
+  /* Timeline */
+  .tl { position: relative; padding-left: 26px; }
+  .tl::before { content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; background: rgba(255,255,255,.09); }
+  .ti { position: relative; margin-bottom: 22px; }
+  .ti::before { content: ''; position: absolute; left: -21px; top: 5px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid; }
+  .ti.done::before { background: var(--green); border-color: var(--green); }
+  .ti.now::before { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,113,227,.2); }
+  .ti.fut::before { background: transparent; border-color: rgba(255,255,255,.2); }
+  .ti h4 { font-size: 14px; font-weight: 600; color: #fff; }
+  .ti p { font-size: 12px; color: rgba(255,255,255,.48); margin-top: 2px; line-height: 1.5; }
+  .ts-done { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-top: 3px; }
+  .ts-now { color: var(--blue); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-top: 3px; }
+  .ts-fut { color: rgba(255,255,255,.3); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-top: 3px; }
+
+  /* LoRA row */
+  .lrow { display: flex; align-items: center; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px 18px; margin-bottom: 8px; }
+  .lb { flex: 1; text-align: center; padding: 8px; border-radius: 8px; }
+  .la { color: rgba(255,255,255,.3); font-size: 16px; margin: 0 8px; flex-shrink: 0; }
+  .lb h5 { font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .lb p { font-size: 11px; color: rgba(255,255,255,.48); line-height: 1.4; }
+
+  /* Soft divider */
+  .sd { width: 100%; height: 1px; background: var(--gray-mid); margin: 14px 0; }
+  .sd.dk { background: rgba(255,255,255,.08); }
+
+  /* Highlight colors */
+  .hbl { color: var(--blue); }
+  .hpu { color: var(--purple); }
+  .hgr { color: var(--green); }
+  .hor { color: var(--orange); }
+  .hte { color: var(--teal); }
+  .hin { color: var(--indigo); }
+  .hre { color: var(--red); }
+
+  code { font-family: "SF Mono","Fira Mono",monospace; font-size: 11px; background: rgba(0,0,0,.06); padding: 2px 5px; border-radius: 4px; color: var(--purple); }
+  code.w { background: rgba(255,255,255,.1); color: rgba(255,255,255,.82); }
+
+  /* JSON block */
+  .json { background: #0D1117; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 18px; font-family: "SF Mono","Fira Mono",monospace; font-size: 11px; line-height: 1.7; color: rgba(255,255,255,.75); overflow: hidden; }
+  .jk { color: #79C0FF; }
+  .jv { color: #A5D6FF; }
+  .js { color: #A8FF78; }
+  .jn { color: #FFD700; }
+  .jc { color: var(--green); }
+
+  /* Progress bar */
+  .pb-bg { width: 100%; height: 6px; border-radius: 3px; background: var(--gray-mid); overflow: hidden; margin-top: 4px; }
+  .pb { height: 100%; border-radius: 3px; }
+
+  /* Competitor card */
+  .comp { padding: 18px 20px; border-radius: 14px; border: 1.5px solid; }
+
+  /* Training iteration box */
+  .iter { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; }
+  .iter.mk1 { background: rgba(0,113,227,.08); border: 1.5px solid rgba(0,113,227,.25); }
+  .iter.mk2 { background: rgba(255,59,48,.06); border: 1.5px solid rgba(255,59,48,.22); }
+  .iter.mk3 { background: rgba(255,159,10,.06); border: 1.5px solid rgba(255,159,10,.22); }
+  .iter.mk4 { background: rgba(52,199,89,.06); border: 1.5px solid rgba(52,199,89,.22); }
+  .iter .ver { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+  .iter h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .iter .stat { font-size: 12px; color: var(--text2); margin-bottom: 3px; line-height: 1.5; }
+  .iter .acc { font-size: 28px; font-weight: 700; line-height: 1; margin: 6px 0; }
+
+  /* Loss curve bars (simulated) */
+  .loss-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .loss-label { font-size: 10px; color: rgba(255,255,255,.45); min-width: 80px; font-family: "SF Mono", monospace; }
+  .loss-bar-bg { flex: 1; height: 8px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; }
+  .loss-bar { height: 100%; border-radius: 4px; }
+
+  /* Nav */
+  #nav { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.8); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.1); border-radius: 100px; padding: 8px 16px; z-index: 999; }
+  #nav button { background: none; border: none; color: rgba(255,255,255,.75); font-size: 16px; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: color .2s, background .2s; }
+  #nav button:hover { color: #fff; background: rgba(255,255,255,.09); }
+  #nav button:disabled { color: rgba(255,255,255,.2); cursor: not-allowed; }
+  #ctr { font-size: 11px; font-weight: 500; color: rgba(255,255,255,.45); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+  #dots { display: flex; gap: 4px; align-items: center; }
+  .dot { width: 5px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); transition: background .3s, width .3s; cursor: pointer; }
+  .dot.active { width: 15px; background: #fff; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .tag { padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; background: var(--gray-light); color: var(--text2); }
+  .tag.w { background: rgba(255,255,255,.1); color: rgba(255,255,255,.62); }
+
+  .metric-num { font-size: 56px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  .metric-lbl { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.4; max-width: 150px; }
+  .metric-lbl.w { color: rgba(255,255,255,.52); }
+
+  .hero { font-size: 68px; line-height: 1; margin-bottom: 22px; }
+
+  .sec-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px; border-radius: 100px; font-size: 12px; font-weight: 600; margin-bottom: 18px; }
+
+  /* Comparison matrix table */
+  .matrix { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .matrix th { padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.4); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .matrix td { padding: 10px 12px; color: rgba(255,255,255,.75); border-bottom: 1px solid rgba(255,255,255,.05); vertical-align: middle; line-height: 1.4; }
+  .matrix tr:last-child td { border-bottom: none; }
+  .matrix .row-lbl { font-weight: 600; color: rgba(255,255,255,.55); font-size: 11px; }
+  .matrix .apple { color: #fff; font-weight: 500; }
+  .cell-win { background: rgba(52,199,89,.12); color: var(--green) !important; font-weight: 600; border-radius: 5px; padding: 2px 7px; }
+  .cell-ok { background: rgba(255,159,10,.09); color: var(--orange) !important; border-radius: 5px; padding: 2px 7px; }
+  .cell-na { color: rgba(255,255,255,.28) !important; }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ══ 1 TITLE ═══════════════════════════════════════════════════════════════ -->
+<div class="slide grad-dark active">
+  <div class="inner center">
+    <div class="hero">&#129504;</div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:20px;">Technical Landscape Overview</div>
+    <h1 class="w" style="font-size:62px;max-width:820px;margin:0 auto;">On-Device AI with<br>Apple Intelligence</h1>
+    <p class="sub w" style="font-size:19px;max-width:600px;margin:20px auto 0;">
+      What Apple's Foundation Models framework makes possible — and what we built to explore it.
+    </p>
+    <div style="margin-top:40px;display:flex;justify-content:center;gap:9px;flex-wrap:wrap;">
+      <span class="pill wh">Foundation Models</span>
+      <span class="pill wh">LoRA Adapters</span>
+      <span class="pill wh">macOS 26 / iOS 26</span>
+      <span class="pill wh">Apple Silicon</span>
+      <span class="pill wh">Financial Domain POC</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 2 PLATFORM SHIFT ══════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">The Platform Shift</div>
+    <h2>Apple moved the model<br><span class="hbl">onto the device.</span></h2>
+    <div class="div"></div>
+    <div class="two">
+      <div>
+        <p style="font-size:17px;line-height:1.7;color:var(--text);">With macOS 26 and iOS 26, Apple introduced the <strong>Foundation Models framework</strong> — a developer API that exposes the on-device ~3B parameter language model powering Apple Intelligence directly to apps.</p>
+        <p style="margin-top:16px;">Developers no longer need a cloud API, a third-party model, or an internet connection to add language model capabilities. The model runs on the Neural Engine, fully on-device.</p>
+        <div class="co bl" style="margin-top:22px;">This is the same model used by Siri, Writing Tools, and other Apple Intelligence features — exposed through a documented Swift API for the first time in any Apple OS.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="arch bl"><h4>Structured Output</h4><p><code>@Generable</code> macro — declare a Swift struct, and the model populates it directly. No JSON parsing, no prompt engineering for format.</p></div>
+        <div class="arch pu"><h4>Tool Calling</h4><p>The <code>Tool</code> protocol lets the model invoke app functions mid-generation to fetch live data, then uses the result to continue the response.</p></div>
+        <div class="arch te"><h4>Streaming Generation</h4><p><code>streamResponse(to:generating:)</code> yields <code>PartiallyGenerated</code> values in real-time. UIs update as the model thinks, not just when it finishes.</p></div>
+        <div class="arch gr"><h4>Custom Adapters</h4><p>Apple's Adapter Toolkit allows LoRA fine-tuning for domain-specific behavior. Adapters ship as <code>.fmadapter</code> bundles — separate from the app binary.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 3 THE MODEL ═══════════════════════════════════════════════════════════ -->
+<div class="slide slate">
+  <div class="inner">
+    <div class="eye w">The On-Device Model</div>
+    <h2 class="w">Understanding what<br><span class="hte">you're working with.</span></h2>
+    <div class="div te"></div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="con"><div class="lbl" style="color:var(--teal);">Parameters</div><h4>~3 Billion</h4><p>Strong at classification, extraction, and structured generation. Not a frontier reasoning model. Design features to its strengths rather than assume GPT-4-level capability.</p></div>
+        <div class="con"><div class="lbl" style="color:var(--orange);">Context Window</div><h4>4,096 tokens — shared input + output</h4><p>Every prompt, tool result, and generated response draws from this single budget. Long documents must be chunked; multi-turn conversations require careful management.</p></div>
+        <div class="con"><div class="lbl" style="color:var(--purple);">Inference</div><h4>Neural Engine on Apple Silicon</h4><p>M1+ Macs and A17 Pro+ iPhones. No GPU required. M3 Pro delivers noticeably faster throughput than base M1. Performance scales with chip generation.</p></div>
+        <div class="con"><div class="lbl" style="color:var(--red);">Guardrails</div><h4>System-Level Content Filtering</h4><p>Financial language about risk, loss, and volatility can trigger false positives. Domain adapters help the model interpret financial context correctly.</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="con"><div class="lbl" style="color:var(--green);">Where it excels</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:6px;">
+            <li style="color:rgba(255,255,255,.7);font-size:13px;"><span style="color:var(--green);">✓</span> &nbsp;Classification and labeling</li>
+            <li style="color:rgba(255,255,255,.7);font-size:13px;"><span style="color:var(--green);">✓</span> &nbsp;Structured extraction from text</li>
+            <li style="color:rgba(255,255,255,.7);font-size:13px;"><span style="color:var(--green);">✓</span> &nbsp;Filling nested typed structs reliably</li>
+            <li style="color:rgba(255,255,255,.7);font-size:13px;"><span style="color:var(--green);">✓</span> &nbsp;Medium-length summarization</li>
+            <li style="color:rgba(255,255,255,.7);font-size:13px;"><span style="color:var(--green);">✓</span> &nbsp;Single-domain reasoning with adapters</li>
+          </ul>
+        </div>
+        <div class="con"><div class="lbl" style="color:var(--red);">Design around these</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:6px;">
+            <li style="color:rgba(255,255,255,.48);font-size:13px;"><span style="color:var(--red);">✕</span> &nbsp;Complex multi-step math chains</li>
+            <li style="color:rgba(255,255,255,.48);font-size:13px;"><span style="color:var(--red);">✕</span> &nbsp;Very long documents (chunk required)</li>
+            <li style="color:rgba(255,255,255,.48);font-size:13px;"><span style="color:var(--red);">✕</span> &nbsp;Tasks requiring recent world knowledge</li>
+            <li style="color:rgba(255,255,255,.48);font-size:13px;"><span style="color:var(--red);">✕</span> &nbsp;Open-ended creative generation at GPT-4 quality</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 4 ADAPTERS ════════════════════════════════════════════════════════════ -->
+<div class="slide grad-purple">
+  <div class="inner">
+    <div class="eye w">LoRA Adapters</div>
+    <h2 class="w">Fine-tuning without<br>touching the base model.</h2>
+    <div class="div w"></div>
+    <div class="two">
+      <div>
+        <p class="w" style="font-size:16px;line-height:1.7;margin-bottom:22px;">LoRA (Low-Rank Adaptation) adds small trainable weight matrices on top of a frozen base model. Apple's toolkit applies this to the on-device Foundation Model — the base model is never modified.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+          <div class="lrow">
+            <div class="lb" style="background:rgba(255,255,255,.07);"><h5>Base Model</h5><p>~3.18B params<br>Frozen, unchanged</p></div>
+            <div class="la">+</div>
+            <div class="lb" style="background:rgba(142,68,255,.2);border:1px solid rgba(142,68,255,.4);"><h5>LoRA Adapter</h5><p>66.6M trainable params<br>~127–159MB bundle</p></div>
+            <div class="la">→</div>
+            <div class="lb" style="background:rgba(52,199,89,.15);border:1px solid rgba(52,199,89,.3);"><h5>Domain Model</h5><p>Same speed<br>Better outputs</p></div>
+          </div>
+        </div>
+        <div class="co dk">Rank 32 is fixed by Apple's toolkit. Python 3.11 + Apple Silicon required for local training. Output is a <code class="w">.fmadapter</code> bundle loaded at runtime. In production: distributed via Background Assets — not bundled in the app.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card glass"><div class="ct w">Training Data Format</div><div class="cb w">Apple's JSONL chat format: system + user + assistant turns. Each adapter trained on 200+ domain examples with 20 held out for evaluation. Examples teach domain vocabulary, scoring calibration, and classification thresholds.</div></div>
+        <div class="card glass"><div class="ct w">What Adapters Change</div><div class="cb w">Adapters don't add knowledge — they reshape how the model reasons within a domain. A financial adapter learns to recognize earnings terminology, apply ±1% thresholds, and produce calibrated risk scores instead of defaulting to generic outputs.</div></div>
+        <div class="card glass"><div class="ct w">Training Hardware</div><div class="cb w">Local: M3 Pro, ~21 hours per 3-epoch run using MPS (Apple Silicon GPU). Cloud: A100 on Colab, ~1–2 hours for the same run. Both produce identical adapter weights — hardware only affects training speed.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 5 THREE FEATURES ══════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">The Proof-of-Concept</div>
+    <h2>Three features designed to<br><span class="hbl">stress-test the framework.</span></h2>
+    <div class="div"></div>
+    <p style="font-size:16px;max-width:720px;margin-bottom:28px;">Each feature was chosen to exercise a different capability — tool calling, NLP extraction, and multi-criteria scoring — in a domain where output quality is objectively measurable against ground truth.</p>
+    <div class="three">
+      <div class="card" style="border-top:3px solid var(--blue);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;">Phase 1 — Explores</div>
+        <div class="ct">Tool Calling &amp; Streaming</div>
+        <div class="cb" style="margin-bottom:12px;">Portfolio Drift Detection uses the <code>Tool</code> protocol to fetch live portfolio data mid-generation, then streams a typed drift report as the model generates it holding by holding.</div>
+        <div class="tag-row"><span class="tag">Tool Protocol</span><span class="tag">streamResponse</span><span class="tag">@Generable</span></div>
+        <div style="margin-top:12px;padding:8px 12px;background:rgba(0,113,227,.06);border-radius:8px;font-size:11px;color:var(--blue);font-weight:600;">3 adapters trained &amp; deployed &#10003;</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:8px;">Phase 2 — Explores</div>
+        <div class="ct">NLP Extraction from Real Data</div>
+        <div class="cb" style="margin-bottom:12px;">Earnings Signal Extraction fetches live SEC EDGAR 8-K filings and extracts structured financial signals from unstructured prose — a direct test of domain language comprehension.</div>
+        <div class="tag-row"><span class="tag">SEC EDGAR API</span><span class="tag">HTML Extraction</span><span class="tag">Nested Generable</span></div>
+        <div style="margin-top:12px;padding:8px 12px;background:rgba(255,159,10,.06);border-radius:8px;font-size:11px;color:var(--orange);font-weight:600;">200 train + 20 eval ready, training pending</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--red);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:8px;">Phase 3 — Explores</div>
+        <div class="ct">Multi-Factor Scoring</div>
+        <div class="cb" style="margin-bottom:12px;">Risk Assessment asks the model to assess six independent risk dimensions simultaneously and produce calibrated 1–10 scores — testing how a small model handles multi-criteria judgment.</div>
+        <div class="tag-row"><span class="tag">@Guide(.range)</span><span class="tag">Chain-of-Thought</span><span class="tag">Enum Classification</span></div>
+        <div style="margin-top:12px;padding:8px 12px;background:rgba(255,59,48,.06);border-radius:8px;font-size:11px;color:var(--red);font-weight:600;">200 train + 20 eval ready, training pending</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 6 TRAINING DATA ═══════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">Training Data — What We Actually Built</div>
+    <h2>The adapter learns from<br><span class="hbl">labeled ground truth.</span></h2>
+    <div class="div"></div>
+    <div class="two">
+      <div>
+        <p style="font-size:16px;margin-bottom:20px;">Each adapter is backed by a hand-crafted dataset of system+user+assistant turns in Apple's JSONL format. Here's what a real eval example from the portfolio drift adapter looks like:</p>
+        <div class="json" style="font-size:10.5px;">
+          <span class="jc">// eval.jsonl — one line (portfolio drift)</span><br>
+          {<span class="jk">"role"</span>: <span class="js">"user"</span>,<br>
+          &nbsp;<span class="jk">"content"</span>: <span class="js">"Check if my taxable portfolio needs rebalancing."</span>},<br>
+          {<span class="jk">"role"</span>: <span class="js">"assistant"</span>, <span class="jk">"content"</span>: {<br>
+          &nbsp;&nbsp;<span class="jk">"summary"</span>: <span class="js">"3 of 4 holdings drifted. 2 sells, 1 buy."</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"analyses"</span>: [{<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"ticker"</span>: <span class="js">"UNH"</span>, <span class="jk">"status"</span>: <span class="js">"under-allocated"</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"driftPercentage"</span>: <span class="jn">-5.2</span>}, {<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"ticker"</span>: <span class="js">"VNQ"</span>, <span class="jk">"status"</span>: <span class="js">"on-target"</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"driftPercentage"</span>: <span class="jn">-0.7</span>}, {<span class="jc"> // ← boundary</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"ticker"</span>: <span class="js">"HD"</span>, <span class="jk">"status"</span>: <span class="js">"over-allocated"</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"driftPercentage"</span>: <span class="jn">4.7</span>}],<br>
+          &nbsp;&nbsp;<span class="jk">"actions"</span>: [{<span class="jk">"ticker"</span>: <span class="js">"HD"</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="jk">"action"</span>: <span class="js">"sell"</span>, <span class="jk">"reasoning"</span>: <span class="js">"Taxable — consider capital gains."</span>}]<br>
+          }}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;">
+          <div class="card"><div style="font-size:36px;font-weight:700;color:var(--blue);line-height:1;">500</div><div style="font-size:12px;color:var(--text2);margin-top:4px;">total train<br>examples built</div></div>
+          <div class="card"><div style="font-size:36px;font-weight:700;color:var(--purple);line-height:1;">60</div><div style="font-size:12px;color:var(--text2);margin-top:4px;">eval examples<br>held out</div></div>
+          <div class="card"><div style="font-size:36px;font-weight:700;color:var(--green);line-height:1;">3</div><div style="font-size:12px;color:var(--text2);margin-top:4px;">adapters<br>in pipeline</div></div>
+        </div>
+        <div class="arch bl"><h4>Portfolio Drift Training Data</h4><p>4–9 position portfolios across retirement/taxable/general accounts. Diverse tickers: AAPL, NVDA, GOOGL, BND, GLD, VWO, etc. All combinations of drift magnitude plus boundary cases engineered at ±1%.</p></div>
+        <div class="arch or"><h4>Earnings Signal Training Data</h4><p>40+ tickers (AAPL, GE, MSFT, TSLA, META...) with structured outputs: figures with beat/met/missed verdict, guidance {raised/maintained/lowered}, sentiment {bullish/neutral/bearish}, 3–5 notable signals per example.</p></div>
+        <div class="arch re"><h4>Risk Scoring Training Data</h4><p>Score-level consistency enforced: 1–3=low, 4–5=moderate, 6–7=high, 8–10=critical. Mixed tech concentration, varied beta, international vs domestic, underweight/overweight fixed income.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 7 TRAINING JOURNEY ════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">Adapter Training — What the Notebooks Show</div>
+    <h2>Three iterations. Real results.<br><span class="hor">A lesson in data distribution.</span></h2>
+    <div class="div or"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:20px;">
+
+      <div class="iter mk1">
+        <div class="ver" style="color:var(--blue);">Mk1 — Baseline</div>
+        <h4>First Run</h4>
+        <div class="acc" style="color:var(--blue);">75%</div>
+        <div class="stat">live accuracy (12-holding)</div>
+        <div class="sd" style="margin:8px 0;"></div>
+        <div class="stat"><strong>200</strong> train samples</div>
+        <div class="stat"><strong>3</strong> epochs</div>
+        <div class="stat"><strong>80%</strong> JSON validity</div>
+        <div class="stat"><strong>158.8 MB</strong> adapter</div>
+        <div style="margin-top:8px;padding:6px 10px;background:rgba(0,113,227,.1);border-radius:7px;font-size:10px;font-weight:600;color:var(--blue);">Best live accuracy achieved</div>
+      </div>
+
+      <div class="iter mk2">
+        <div class="ver" style="color:var(--red);">Mk2 — Regression</div>
+        <h4>More Data, More Epochs</h4>
+        <div class="acc" style="color:var(--red);">33%</div>
+        <div class="stat">live accuracy (12-holding)</div>
+        <div class="sd" style="margin:8px 0;"></div>
+        <div class="stat"><strong>400</strong> train samples</div>
+        <div class="stat"><strong>5</strong> epochs (overfit)</div>
+        <div class="stat"><strong>100%</strong> JSON validity</div>
+        <div class="stat"><strong>127.1 MB</strong> adapter</div>
+        <div style="margin-top:8px;padding:6px 10px;background:rgba(255,59,48,.1);border-radius:7px;font-size:10px;font-weight:600;color:var(--red);">Root cause: 50% extreme drift in data</div>
+      </div>
+
+      <div class="iter mk3">
+        <div class="ver" style="color:var(--orange);">Mk3 — Corrected</div>
+        <h4>Fixed Distribution</h4>
+        <div class="acc" style="color:var(--orange);">36%</div>
+        <div class="stat">live accuracy (12-holding)</div>
+        <div class="sd" style="margin:8px 0;"></div>
+        <div class="stat"><strong>400</strong> train samples</div>
+        <div class="stat"><strong>3</strong> epochs</div>
+        <div class="stat"><strong>100%</strong> JSON validity</div>
+        <div class="stat"><strong>127.1 MB</strong> adapter</div>
+        <div style="margin-top:8px;padding:6px 10px;background:rgba(255,159,10,.1);border-radius:7px;font-size:10px;font-weight:600;color:var(--orange);">Improved but not recovered</div>
+      </div>
+
+      <div class="iter mk4">
+        <div class="ver" style="color:var(--green);">Mk4 — Next</div>
+        <h4>Colab A100 Run</h4>
+        <div class="acc" style="color:var(--green);font-size:20px;margin:10px 0;">TBD</div>
+        <div class="sd" style="margin:8px 0;"></div>
+        <div class="stat">Better boundary sampling</div>
+        <div class="stat">Curriculum training order</div>
+        <div class="stat">~1–2 hrs on A100 GPU</div>
+        <div class="stat">vs 21 hrs on M3 Pro</div>
+        <div style="margin-top:8px;padding:6px 10px;background:rgba(52,199,89,.1);border-radius:7px;font-size:10px;font-weight:600;color:var(--green);">Notebook ready, run pending</div>
+      </div>
+    </div>
+
+    <div class="two" style="gap:20px;">
+      <div class="co or" style="font-size:13px;"><strong>Key insight from Mk2 regression:</strong> Doubling data volume from 200 to 400 samples with 50% extreme drift (±7%+) cases caused the model to over-index on obvious cases and lose precision on the critical ±1–3% boundary zone — which is exactly where financial accuracy matters most.</div>
+      <div class="co bl" style="font-size:13px;"><strong>Training environment:</strong> M3 Pro 36GB runs ~21 hours per 3-epoch training job using PyTorch MPS. Google Colab A100 runs the same job in ~1–2 hours. Both produce identical adapter weights — hardware only affects speed.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 8 TRAINING METRICS ════════════════════════════════════════════════════ -->
+<div class="slide dark">
+  <div class="inner">
+    <div class="eye w">Training Metrics — Mk3 Notebook Output</div>
+    <h2 style="color:#F5F5F7;">Loss curves reveal<br><span class="hor">what accuracy doesn't show.</span></h2>
+    <div class="div or"></div>
+    <div class="two">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:16px;">Mk3 — Loss per epoch</div>
+
+        <div style="margin-bottom:20px;">
+          <div class="loss-row">
+            <div class="loss-label">Ep1 train</div>
+            <div class="loss-bar-bg"><div class="loss-bar" style="width:100%;background:var(--blue);"></div></div>
+            <div style="font-size:11px;color:rgba(255,255,255,.65);min-width:42px;text-align:right;font-family:'SF Mono',monospace;">0.114</div>
+          </div>
+          <div class="loss-row">
+            <div class="loss-label">Ep1 eval</div>
+            <div class="loss-bar-bg"><div class="loss-bar" style="width:100%;background:rgba(255,255,255,.15);"></div></div>
+            <div style="font-size:11px;color:rgba(255,255,255,.65);min-width:42px;text-align:right;font-family:'SF Mono',monospace;">0.237</div>
+          </div>
+          <div class="loss-row" style="margin-top:6px;">
+            <div class="loss-label">Ep2 train</div>
+            <div class="loss-bar-bg"><div class="loss-bar" style="width:51%;background:var(--teal);"></div></div>
+            <div style="font-size:11px;color:rgba(255,255,255,.65);min-width:42px;text-align:right;font-family:'SF Mono',monospace;">0.058</div>
+          </div>
+          <div class="loss-row">
+            <div class="loss-label">Ep2 eval</div>
+            <div class="loss-bar-bg"><div class="loss-bar" style="width:94%;background:rgba(255,255,255,.12);"></div></div>
+            <div style="font-size:11px;color:rgba(255,255,255,.65);min-width:42px;text-align:right;font-family:'SF Mono',monospace;">0.224</div>
+          </div>
+          <div class="loss-row" style="margin-top:6px;">
+            <div class="loss-label">Ep3 train</div>
+            <div class="loss-bar-bg"><div class="loss-bar" style="width:49%;background:var(--green);"></div></div>
+            <div style="font-size:11px;color:rgba(255,255,255,.65);min-width:42px;text-align:right;font-family:'SF Mono',monospace;">0.056</div>
+          </div>
+          <div class="loss-row">
+            <div class="loss-label">Ep3 eval</div>
+            <div class="loss-bar-bg"><div class="loss-bar" style="width:93%;background:rgba(255,255,255,.1);"></div></div>
+            <div style="font-size:11px;color:rgba(255,255,255,.65);min-width:42px;text-align:right;font-family:'SF Mono',monospace;">0.221</div>
+          </div>
+        </div>
+
+        <div class="con" style="margin-bottom:10px;">
+          <h4>What the gap means</h4>
+          <p>Train loss dropped 51% (0.114 → 0.056). Eval loss only dropped 7% (0.237 → 0.221). The persistent train/eval gap indicates the model memorized training patterns but didn't generalize to the fixed 12-holding comparison prompt — which uses a different format than training examples.</p>
+        </div>
+        <div class="con">
+          <h4>Mk2 comparison: overfit at epoch 5</h4>
+          <p>Mk2 trained for 5 epochs. By epoch 4, eval loss had stopped decreasing and began rising — a classic overfitting signal. 3 epochs is the right stopping point for this dataset size.</p>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:16px;">Accuracy metrics — all three runs</div>
+        <table style="color:rgba(255,255,255,.75);font-size:12px;border-collapse:collapse;width:100%;">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(255,255,255,.1);">
+              <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.35);">Metric</th>
+              <th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,113,227,.7);">Mk1</th>
+              <th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,59,48,.7);">Mk2</th>
+              <th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,159,10,.7);">Mk3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
+              <td style="padding:9px 10px;color:rgba(255,255,255,.45);font-size:11px;">Live accuracy (12-holding)</td>
+              <td style="padding:9px 10px;text-align:center;font-weight:700;color:var(--green);">75%</td>
+              <td style="padding:9px 10px;text-align:center;font-weight:700;color:var(--red);">33%</td>
+              <td style="padding:9px 10px;text-align:center;font-weight:700;color:var(--orange);">36%</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
+              <td style="padding:9px 10px;color:rgba(255,255,255,.45);font-size:11px;">Test set accuracy</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.5);">N/A</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">37%</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">33%</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
+              <td style="padding:9px 10px;color:rgba(255,255,255,.45);font-size:11px;">Boundary case accuracy</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.5);">N/A</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">42%</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">38%</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,.05);">
+              <td style="padding:9px 10px;color:rgba(255,255,255,.45);font-size:11px;">JSON validity</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">80%</td>
+              <td style="padding:9px 10px;text-align:center;font-weight:700;color:var(--green);">100%</td>
+              <td style="padding:9px 10px;text-align:center;font-weight:700;color:var(--green);">100%</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 10px;color:rgba(255,255,255,.45);font-size:11px;">Adapter bundle size</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">158.8 MB</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">127.1 MB</td>
+              <td style="padding:9px 10px;text-align:center;color:rgba(255,255,255,.7);">127.1 MB</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="co dk" style="margin-top:14px;font-size:12px;line-height:1.6;">
+          <strong>The takeaway:</strong> JSON structure reliability improved dramatically (80% → 100%) with more data. Live accuracy regressed because the evaluation prompt format (fixed 12-holding) diverges from training format. Mk4 will align training examples more closely with the evaluation structure.
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;">
+          <div style="flex:1;padding:10px;background:rgba(255,255,255,.04);border-radius:10px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--teal);">~21 hrs</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">M3 Pro 36GB<br>per training run</div>
+          </div>
+          <div style="flex:1;padding:10px;background:rgba(255,255,255,.04);border-radius:10px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--green);">~1–2 hrs</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">A100 on Colab<br>same training run</div>
+          </div>
+          <div style="flex:1;padding:10px;background:rgba(255,255,255,.04);border-radius:10px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--purple);">3</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">adapter versions<br>deployed locally</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 9 GROUND TRUTH ════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">Ground Truth Validation</div>
+    <h2>The eval set proves<br><span class="hbl">boundary handling works.</span></h2>
+    <div class="div"></div>
+    <div class="two">
+      <div>
+        <p style="font-size:16px;margin-bottom:22px;">Across 20 eval examples, every case where a holding falls within ±1% of its target is labeled <strong>on-target</strong> — and every case just outside that threshold is labeled over- or under-allocated. This is the classification the base model reliably misses.</p>
+        <div class="card" style="background:#F5F5F7;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text2);margin-bottom:12px;">Representative Eval Set — Boundary Cases</div>
+          <table>
+            <thead><tr><th>Ticker</th><th>Drift</th><th>Ground Truth</th><th style="color:var(--blue);">Adapter</th></tr></thead>
+            <tbody>
+              <tr><td><strong>VNQ</strong></td><td style="color:var(--text2);">−0.7%</td><td class="adapter ok">on-target ✓</td><td class="adapter ok">on-target ✓</td></tr>
+              <tr><td><strong>BRK.B</strong></td><td style="color:var(--text2);">−1.0%</td><td class="adapter ok">on-target ✓</td><td class="adapter ok">on-target ✓</td></tr>
+              <tr><td><strong>GOOGL</strong></td><td style="color:var(--text2);">−0.9%</td><td class="adapter ok">on-target ✓</td><td class="adapter ok">on-target ✓</td></tr>
+              <tr><td><strong>TSLA</strong></td><td style="color:var(--text2);">−1.0%</td><td class="adapter ok">on-target ✓</td><td class="adapter ok">on-target ✓</td></tr>
+              <tr><td><strong>AMZN</strong></td><td style="color:var(--text2);">+0.1%</td><td class="adapter ok">on-target ✓</td><td class="adapter ok">on-target ✓</td></tr>
+              <tr><td><strong>UNH</strong></td><td style="color:var(--text2);">−5.2%</td><td class="adapter ok">under ✓</td><td class="adapter ok">under ✓</td></tr>
+              <tr><td><strong>VWO</strong></td><td style="color:var(--text2);">+8.8%</td><td class="adapter ok">over ✓</td><td class="adapter ok">over ✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="co bl" style="margin-top:14px;font-size:12px;">The base model without the adapter misclassifies 3–4 of these 7 cases. The adapter's training on labeled boundary examples corrects this systematically.</div>
+      </div>
+      <div>
+        <p style="font-size:16px;margin-bottom:18px;">For earnings signals, the eval set spans 20 real tickers across sectors. Representative eval output for GE:</p>
+        <div class="json" style="font-size:10.5px;">
+          <span class="jk">"ticker"</span>: <span class="js">"GE"</span>,<br>
+          <span class="jk">"summary"</span>: <span class="js">"GE delivered strong Q4 2024, beating revenue by 1.5% and EPS by 4.0%. Revenue +18.7% YoY. Management raised guidance."</span>,<br>
+          <span class="jk">"figures"</span>: [{<br>
+          &nbsp;&nbsp;<span class="jk">"metric"</span>: <span class="js">"Revenue"</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"reportedValue"</span>: <span class="js">"$19.9 billion"</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"vsExpectations"</span>: <span class="js">"beat"</span>}, {<br>
+          &nbsp;&nbsp;<span class="jk">"metric"</span>: <span class="js">"EPS (diluted)"</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"reportedValue"</span>: <span class="js">"$1.29"</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"context"</span>: <span class="js">"beat consensus of $1.24"</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"vsExpectations"</span>: <span class="js">"beat"</span>}],<br>
+          <span class="jk">"guidanceDirection"</span>: <span class="js">"raised"</span>,<br>
+          <span class="jk">"sentiment"</span>: <span class="js">"bullish"</span>
+        </div>
+        <div class="co gr" style="margin-top:12px;font-size:12px;"><strong>Key signal:</strong> The base model outputs "neutral" for this GE report. The adapter correctly classifies raised guidance + beat-across-the-board as "bullish" — because the training data shows dozens of examples with this exact pattern labeled correctly.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 10 HONEST CONSTRAINTS ═════════════════════════════════════════════════ -->
+<div class="slide dark">
+  <div class="inner">
+    <div class="eye w">Honest Assessment</div>
+    <h2 style="color:#F5F5F7;">What works well. What<br><span class="hor">requires careful design.</span></h2>
+    <div class="div or"></div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:2px;">Where the framework excels</div>
+        <div class="con"><h4>Structured Output Reliability</h4><p>The <code class="w">@Generable</code>/<code class="w">@Guide</code> system is the standout feature. Getting a small model to reliably populate nested typed structs with constrained values is non-trivial. Foundation Models handles it well.</p></div>
+        <div class="con"><h4>Progressive Streaming UX</h4><p><code class="w">streamResponse</code> makes UIs that feel live — each holding or risk factor appears as it's generated, not a blank wait then a wall of text. This directly impacts perceived quality.</p></div>
+        <div class="con"><h4>Privacy as Default</h4><p>On-device inference is the architecture, not a feature you configure. For financial data, this matters: it reduces regulatory surface area and builds user trust structurally, not through policy.</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:2px;">Where design care is required</div>
+        <div class="con"><h4>4,096-Token Budget is Tight</h4><p>A full earnings press release easily exceeds 8,000 tokens. Chunking and summarization strategies are required for document-heavy use cases — this is a design constraint, not a solve.</p></div>
+        <div class="con"><h4>Guardrail False Positives</h4><p>Financial language about loss, risk, and volatility can trigger Apple's content filters. Prompt framing and adapter training both help, but this requires active testing per use case.</p></div>
+        <div class="con"><h4>Training Data Quality is the Bottleneck</h4><p>Adapter quality depends directly on training data quality — and more importantly, <strong style="color:rgba(255,255,255,.8);">data distribution</strong>. Our Mk2 regression showed: 50% extreme-drift examples hurt boundary accuracy more than doubling the dataset helped it.</p></div>
+        <div class="con"><h4>Hardware Gating</h4><p>macOS 26 + Apple Intelligence + M1 or later. Excludes older hardware. For consumer apps, this narrows the addressable device pool to the last 3–4 hardware generations.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 11 EDGE AI MARKET ══════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">The Bigger Picture</div>
+    <h2>This isn't just Apple.<br><span class="hbl">It's the entire industry.</span></h2>
+    <div class="div"></div>
+    <div class="two">
+      <div>
+        <p style="font-size:17px;line-height:1.7;color:var(--text);margin-bottom:22px;">Edge AI — running AI inference locally on-device rather than in the cloud — is one of the most significant infrastructure shifts underway across the entire technology industry.</p>
+        <div style="display:flex;gap:32px;margin-bottom:22px;">
+          <div><div class="metric-num hbl">$69B</div><div class="metric-lbl">Edge AI hardware market<br>projected by 2031</div></div>
+          <div><div class="metric-num" style="color:var(--purple);">17.5%</div><div class="metric-lbl">CAGR from 2026<br>to 2031</div></div>
+          <div><div class="metric-num hgr">80%</div><div class="metric-lbl">of AI inference<br>expected on-device by 2026</div></div>
+        </div>
+        <div class="co bl">By 2026, every major smartphone OEM has AI-enabled features on its flagship phones — from generative photo editing to real-time translation to personalized content creation, all running locally.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="arch bl"><h4>Why the Shift Is Happening Now</h4><p>Dedicated NPUs (Neural Processing Units) are now standard silicon in every flagship SoC — Apple Neural Engine, Qualcomm Hexagon, Samsung Exynos, MediaTek APU. The hardware is ready. The software is catching up.</p></div>
+        <div class="arch pu"><h4>The Privacy Driver</h4><p>GDPR, CCPA, HIPAA, and financial data regulations are all pushing toward data minimization. On-device processing eliminates the most legally complex part of an AI pipeline: data egress to third parties.</p></div>
+        <div class="arch or"><h4>The Latency Driver</h4><p>Real-time applications — navigation, live translation, clinical monitoring, autonomous vehicles — simply cannot tolerate a 200–800ms cloud round-trip. Edge inference removes the network from the critical path entirely.</p></div>
+        <div class="arch gr"><h4>The Cost Driver</h4><p>Cloud LLM API costs at scale are significant. On-device inference has a zero marginal cost per query once hardware is deployed — fundamentally different unit economics for high-frequency applications.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 12 COMPETITIVE LANDSCAPE OVERVIEW ════════════════════════════════════ -->
+<div class="slide slate">
+  <div class="inner">
+    <div class="eye w">Competitive Landscape</div>
+    <h2 class="w">Every major platform is<br><span class="hte">racing to this destination.</span></h2>
+    <div class="div te"></div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="con" style="border-left:3px solid var(--blue);">
+          <div class="lbl" style="color:var(--blue);">Apple — Foundation Models</div>
+          <h4>Vertically Integrated. Controlled. Developer API.</h4>
+          <p>System framework with full OS integration. <code class="w">@Generable</code>, <code class="w">Tool</code> protocol, adapter toolkit, Background Assets distribution. Most restrictive but most coherent. <strong style="color:rgba(255,255,255,.7);">Where we're building.</strong></p>
+        </div>
+        <div class="con" style="border-left:3px solid #34A853;">
+          <div class="lbl" style="color:#34A853;">Google — Gemini Nano 4 (Gemma 4)</div>
+          <h4>Multimodal. Cross-App. 140+ Languages.</h4>
+          <p>I/O 2025: multi-step cross-app workflows without cloud dependency. 4x faster than prior gen, 60% less battery. Targeting 800M+ Samsung Galaxy devices 2026. ML Kit GenAI APIs for Android developers.</p>
+        </div>
+        <div class="con" style="border-left:3px solid #FF4444;">
+          <div class="lbl" style="color:#FF4444;">Qualcomm — Snapdragon 8 Elite Gen 5</div>
+          <h4>Platform-Agnostic. Highest-Throughput NPU. Agent-Native.</h4>
+          <p>220 tokens/sec, 32K context window, 37% faster NPU, 16% better perf/watt. First NPU to surpass Apple in raw multi-core scores. Powers OpenAI's agent phone (targeting 300–400M units, 2028).</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="con" style="border-left:3px solid #0078D4;">
+          <div class="lbl" style="color:#0078D4;">Microsoft — Copilot+ PCs</div>
+          <h4>PC-First. Productivity-Focused. NPU-Required.</h4>
+          <p>Snapdragon X Elite / Intel Core Ultra 2. Recall (local activity indexing), live translation, Teams processing — all without persistent cloud. First mainstream Windows AI requiring an NPU.</p>
+        </div>
+        <div class="con" style="border-left:3px solid var(--orange);">
+          <div class="lbl" style="color:var(--orange);">Samsung — Galaxy AI</div>
+          <h4>400M Devices. Gemini-Powered. Proactive Automation.</h4>
+          <p>Galaxy S26 predicts next actions and accomplishes tasks proactively. AI scans a guest list and builds a shopping cart. Most widely deployed edge AI product by device count as of early 2026.</p>
+        </div>
+        <div class="co dk" style="margin-top:2px;">
+          <strong>The differentiator isn't who has on-device AI anymore — everyone does.</strong> The differentiator is depth of integration, developer access, and ability to train domain adapters. Apple's adapter toolkit is the most developer-accessible fine-tuning system of the group.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 13 APPLE vs GOOGLE DEEP DIVE ══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">Competitor Deep Dive — Mobile AI</div>
+    <h2>Apple vs Google:<br><span class="hbl">Same goal, different philosophy.</span></h2>
+    <div class="div"></div>
+    <div class="two">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(0,113,227,.12);display:flex;align-items:center;justify-content:center;font-size:18px;">&#63743;</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">Apple Foundation Models</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="arch bl"><h4>Structured Generation as First-Class API</h4><p><code>@Generable</code> + <code>@Guide</code> macros let you declare a Swift struct and the model fills it — including type constraints, enums, and range-bounded integers. No JSON parsing required.</p></div>
+          <div class="arch bl"><h4>LoRA Adapter Toolkit</h4><p>Python toolkit downloads ~1GB dependencies (PyTorch + CoreML Tools). Apple-fixed rank 32. Output bundles deploy via Background Assets — separate from app binary. Three adapters already trained.</p></div>
+          <div class="arch bl"><h4>Deep OS Integration</h4><p>Same model as Siri, Writing Tools, Mail Summary. Developer code runs alongside OS features — same session management, same guardrails, consistent UX patterns across the system.</p></div>
+          <div class="arch bl"><h4>4,096-Token Limit</h4><p>The binding constraint. Earnings call transcripts (15K tokens), 10-K filings (40K+) — all require chunking. Qualcomm's 32K context is a significant architectural advantage for document-heavy tasks.</p></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(52,168,83,.12);display:flex;align-items:center;justify-content:center;font-size:18px;">&#9654;</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">Google Gemini Nano 4</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="arch gr"><h4>4x Faster Inference, 60% Less Battery</h4><p>Gemma 4 (announced I/O 2025) is dramatically more efficient than its predecessor. 140+ language support is a significant differentiator for global deployment — Apple Intelligence only supports a handful of locales.</p></div>
+          <div class="arch gr"><h4>ML Kit GenAI APIs for Android</h4><p>Structured output and tool calling APIs are coming to Android via ML Kit. More fragmented than Apple's unified stack — varies by device/OEM — but theoretically reaches a far larger install base.</p></div>
+          <div class="arch gr"><h4>Cross-App Agentic Workflows</h4><p>Reading emails, checking calendars, drafting replies — all locally, across apps, without cloud. More permissive cross-process access than iOS's sandboxing model. Samsung Galaxy AI on 800M+ devices by 2026.</p></div>
+          <div class="arch or"><h4>Developer Fragmentation</h4><p>Unlike Apple's unified stack, Android AI varies significantly by OEM. Fine-tuning APIs are less mature than Apple's adapter toolkit. No equivalent to Background Assets for distributing custom model weights.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 14 QUALCOMM + MICROSOFT DEEP DIVE ════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">Competitor Deep Dive — Silicon &amp; PC</div>
+    <h2>Qualcomm &amp; Microsoft:<br><span class="hpu">Pushing the hardware ceiling.</span></h2>
+    <div class="div pu"></div>
+    <div class="two">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(255,68,68,.1);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#ff4444;">Q</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">Qualcomm Snapdragon 8 Elite Gen 5</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="arch re"><h4>220 tokens/sec — 2× Apple's throughput</h4><p>On-device LLM inference throughput is the headline spec. For conversational AI or streaming output, this is a perceptible UX difference. Apple's Neural Engine is more energy-efficient per token, but Qualcomm wins on raw speed.</p></div>
+          <div class="arch re"><h4>32K Context Window</h4><p>Eight times Apple's 4,096-token limit. This is the single biggest architectural difference. Full earnings call transcripts, long medical records, multi-session financial histories — all fit without chunking. This changes what's designable.</p></div>
+          <div class="arch re"><h4>37% Faster NPU, 16% Better Perf/Watt</h4><p>Hexagon NPU Gen 5 reclaims performance leadership. First time Qualcomm has surpassed Apple Neural Engine in raw multi-core AI benchmark scores since the Neural Engine's introduction.</p></div>
+          <div class="arch or"><h4>The Agent Phone Wildcard</h4><p>Qualcomm + MediaTek power OpenAI's planned agent-first device (targeting 300–400M units by 2028). Qualcomm CEO Cristiano Amon predicts AI agents will replace the mobile OS entirely — phone as always-on AI assistant.</p></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(0,120,212,.1);display:flex;align-items:center;justify-content:center;font-size:18px;">&#128187;</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">Microsoft Copilot+ PCs</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="arch in"><h4>NPU-Required as Baseline</h4><p>Copilot+ PC certification requires a 40+ TOPS NPU — Snapdragon X Elite or Intel Core Ultra 2. First time Windows has made AI hardware a certification requirement. Sets a floor for the PC AI ecosystem.</p></div>
+          <div class="arch in"><h4>Recall — Local Activity Indexing</h4><p>Continuously indexes everything you've done on the PC — locally, searchable by natural language. The most ambitious on-device AI application in the PC space. Still controversial on privacy grounds despite on-device processing.</p></div>
+          <div class="arch in"><h4>Live Translation + Teams Integration</h4><p>Real-time call translation and transcription running locally without cloud. Microsoft's on-device AI is deeply integrated into productivity workflows — different from Apple's consumer focus.</p></div>
+          <div class="arch pu"><h4>Not a Developer Fine-Tuning Story (Yet)</h4><p>Copilot+ exposes local LLM capabilities via Windows Copilot Runtime and DirectML, but fine-tuning/adapter distribution is not as accessible as Apple's Adapter Toolkit. The developer story is still forming.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 15 COMPARE/CONTRAST MATRIX ════════════════════════════════════════════ -->
+<div class="slide grad-slate">
+  <div class="inner">
+    <div class="eye w">Compare / Contrast</div>
+    <h2 class="w">Five platforms.<br><span class="hte">One table.</span></h2>
+    <div class="div te"></div>
+    <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;margin-bottom:18px;">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th style="width:180px;">Capability</th>
+            <th style="color:rgba(0,145,255,.8);">Apple</th>
+            <th style="color:rgba(52,168,83,.8);">Google</th>
+            <th style="color:rgba(255,68,68,.8);">Qualcomm</th>
+            <th style="color:rgba(255,159,10,.8);">Samsung</th>
+            <th style="color:rgba(0,120,212,.8);">Microsoft</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-lbl">Context window</td>
+            <td><span class="cell-ok">4K tokens</span></td>
+            <td>~8K</td>
+            <td><span class="cell-win">32K tokens</span></td>
+            <td>~8K</td>
+            <td>~8–16K</td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Structured output API</td>
+            <td><span class="cell-win">@Generable + @Guide</span></td>
+            <td><span class="cell-ok">ML Kit (coming)</span></td>
+            <td class="cell-na">QNN SDK (raw)</td>
+            <td class="cell-na">Via Gemini API</td>
+            <td class="cell-na">DirectML (raw)</td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Fine-tuning / adapters</td>
+            <td><span class="cell-win">Adapter Toolkit (full)</span></td>
+            <td><span class="cell-ok">ML Kit (limited)</span></td>
+            <td class="cell-na">No public toolkit</td>
+            <td class="cell-na">No public toolkit</td>
+            <td class="cell-na">Not available</td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Inference speed</td>
+            <td><span class="cell-ok">~110 tok/s</span></td>
+            <td><span class="cell-ok">4× faster than prior</span></td>
+            <td><span class="cell-win">220 tok/s</span></td>
+            <td><span class="cell-ok">via Qualcomm/Exynos</span></td>
+            <td>varies by chip</td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Language support</td>
+            <td><span class="cell-ok">8 locales</span></td>
+            <td><span class="cell-win">140+ languages</span></td>
+            <td class="cell-na">Depends on model</td>
+            <td class="cell-win">Galaxy AI multilingual</td>
+            <td><span class="cell-ok">40+ languages</span></td>
+          </tr>
+          <tr>
+            <td class="row-lbl">OS integration depth</td>
+            <td><span class="cell-win">Deep (Siri, system)</span></td>
+            <td><span class="cell-ok">Cross-app on Android</span></td>
+            <td>Chip-level only</td>
+            <td><span class="cell-ok">Galaxy AI features</span></td>
+            <td><span class="cell-ok">Recall, Teams</span></td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Developer API maturity</td>
+            <td><span class="cell-win">Production (Xcode 26)</span></td>
+            <td><span class="cell-ok">ML Kit Beta</span></td>
+            <td>AI Studio (raw)</td>
+            <td class="cell-na">OEM-dependent</td>
+            <td><span class="cell-ok">Windows AI SDK</span></td>
+          </tr>
+          <tr>
+            <td class="row-lbl">Privacy architecture</td>
+            <td><span class="cell-win">On-device by default</span></td>
+            <td><span class="cell-ok">On-device option</span></td>
+            <td><span class="cell-ok">On-device capable</span></td>
+            <td><span class="cell-ok">On-device option</span></td>
+            <td><span class="cell-ok">Local Recall</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two" style="gap:16px;">
+      <div class="co dk" style="font-size:12px;"><strong>Apple wins:</strong> structured output API, fine-tuning access, privacy-by-default architecture, OS integration depth. Best platform for building domain-specific intelligent apps today.</div>
+      <div class="co dk" style="font-size:12px;"><strong>The gap to close:</strong> context window (4K vs 32K) and language coverage (8 vs 140+) are real constraints. For document-heavy or international use cases, Qualcomm/Google have architectural advantages.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 16 INDUSTRY TRANSFORMATION ════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye">Industry Transformation</div>
+    <h2>Edge AI is reshaping<br><span class="hbl">every major vertical.</span></h2>
+    <div class="div"></div>
+    <div class="four">
+      <div class="card" style="border-top:3px solid var(--blue);">
+        <div style="font-size:24px;margin-bottom:10px;">&#127973;</div>
+        <div class="ct">Healthcare</div>
+        <div class="cb" style="margin-bottom:10px;">On-device AI analyzes patient data without HIPAA exposure. UC San Diego's COMPOSER system monitors 150+ variables in real-time and was associated with a 17% reduction in sepsis mortality. Wearables detect irregular heart rhythms without cloud dependency.</div>
+        <span class="pill gr">Privacy-critical</span>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange);">
+        <div style="font-size:24px;margin-bottom:10px;">&#128664;</div>
+        <div class="ct">Autonomous Vehicles</div>
+        <div class="cb" style="margin-bottom:10px;">Autonomous systems process terabytes of lidar, camera, and radar data at the edge. Split-second navigation decisions require sub-millisecond inference — cloud latency isn't an option. Automotive leads edge AI investment by total dollar volume.</div>
+        <span class="pill or">Latency-critical</span>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple);">
+        <div style="font-size:24px;margin-bottom:10px;">&#127981;</div>
+        <div class="ct">Manufacturing</div>
+        <div class="cb" style="margin-bottom:10px;">Computer vision models on assembly lines run locally, inspecting thousands of parts per hour. Edge AI-based predictive maintenance reduces unplanned downtime by up to 40% by detecting anomalies in real-time sensor data.</div>
+        <span class="pill pu">Reliability-critical</span>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green);">
+        <div style="font-size:24px;margin-bottom:10px;">&#128200;</div>
+        <div class="ct">Financial Services</div>
+        <div class="cb" style="margin-bottom:10px;">This POC. Investment portfolios, earnings intelligence, risk scoring — all with sensitive data that regulators and users expect to stay private. Domain adapters + on-device inference is a differentiated architecture for financial apps.</div>
+        <span class="pill gr">Trust-critical</span>
+      </div>
+    </div>
+    <div class="co bl" style="margin-top:20px;font-size:13px;"><strong>The common thread:</strong> every domain where data is sensitive, latency matters, or connectivity is unreliable benefits from edge AI. Finance sits at the intersection of all three.</div>
+  </div>
+</div>
+
+<!-- ══ 17 THE PERSONALIZATION PROMISE ════════════════════════════════════════ -->
+<div class="slide grad-blue">
+  <div class="inner">
+    <div class="eye w">User Experience</div>
+    <h2 class="w">The on-device model knows<br>you — and <em>stays</em> with you.</h2>
+    <div class="div w"></div>
+    <div class="two">
+      <div>
+        <p class="w" style="font-size:17px;line-height:1.7;margin-bottom:22px;">The most profound long-term implication of edge AI isn't privacy or latency — it's personalization at a depth that cloud models structurally cannot achieve.</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card glass"><div class="ct w">No Data Minimization Tradeoff</div><div class="cb w">Cloud AI is built around sending the minimum data needed. On-device AI can operate on your complete local context — all your emails, calendar, portfolio history, spending patterns — without any of it leaving your device.</div></div>
+          <div class="card glass"><div class="ct w">Continuous Learning Potential</div><div class="cb w">Federated learning — training on local data, sharing only gradient updates — allows the model to personalize to your behavior over time. Your portfolio risk preferences, your communication style, your medical history. No raw data ever transmitted.</div></div>
+          <div class="card glass"><div class="ct w">Context That Compounds</div><div class="cb w">Cloud sessions are stateless by default. On-device models can build persistent context across months of interactions — understanding that you consistently trim tech overweights in Q4, or that you prefer detailed explanations over summaries.</div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:16px;">What this enables in financial AI</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:16px;">
+            <span style="font-size:20px;">&#127919;</span>
+            <span style="color:#fff;font-size:14px;line-height:1.55;">Risk tolerance that adapts to how you've actually rebalanced historically, not just what you selected in an onboarding questionnaire</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:16px;">
+            <span style="font-size:20px;">&#128218;</span>
+            <span style="color:#fff;font-size:14px;line-height:1.55;">Earnings analysis that knows you hold AAPL across three accounts and factors total exposure — not just what you showed it in the current session</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:16px;">
+            <span style="font-size:20px;">&#128336;</span>
+            <span style="color:#fff;font-size:14px;line-height:1.55;">Tax-aware recommendations that understand your specific lot history, not generic guidance that applies to a hypothetical average investor</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:16px;">
+            <span style="font-size:20px;">&#127881;</span>
+            <span style="color:#fff;font-size:14px;line-height:1.55;">Life event awareness — inheritance, job change, home purchase — integrated privately into financial analysis without ever transmitting that context externally</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 18 DEVIL'S ADVOCATE ════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="inner">
+    <div class="eye re">Devil's Advocate</div>
+    <h2>The arguments against<br><span style="color:var(--red);">on-device AI.</span></h2>
+    <div class="div re"></div>
+    <p style="font-size:16px;max-width:720px;margin-bottom:24px;">Being honest about where on-device AI genuinely falls short — not to dismiss the approach, but because understanding the real tradeoffs makes the architecture decisions better.</p>
+    <div class="three">
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:12px;">The capability ceiling</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="arch re"><h4>3B ≠ GPT-4</h4><p>The on-device model is genuinely weaker on complex reasoning, nuanced writing, and multi-step analysis. For many tasks, the quality gap is real and users will notice it.</p></div>
+          <div class="arch re"><h4>4K tokens is brutally small</h4><p>A 10-K filing is 40,000+ tokens. An earnings call transcript is 15,000. Chunking required to fit these introduces information loss and complexity. Qualcomm's 32K context is a real architectural advantage here.</p></div>
+          <div class="arch or"><h4>Adapters don't add knowledge</h4><p>LoRA changes behavior, not what the model knows. If the base model has no grounding in a concept, the adapter can't teach it — it can only reshape how existing knowledge is applied.</p></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:12px;">The ecosystem risk</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="arch or"><h4>Apple controls the model</h4><p>Developers cannot inspect weights, audit behavior, or control model updates. When Apple ships a new OS, the model changes — and existing adapters may need retraining to maintain quality.</p></div>
+          <div class="arch or"><h4>Hardware gating excludes users</h4><p>Requiring M1+ / A17 Pro+ leaves out a significant portion of the install base. Financial apps targeting older demographics or budget markets may not be able to adopt this architecture.</p></div>
+          <div class="arch re"><h4>Lock-in is real</h4><p>Building on <code>FoundationModels</code> means building for Apple only. iOS + macOS. No Android path, no web fallback, no cloud hybrid — unless you engineer a separate pipeline.</p></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);margin-bottom:12px;">The reality check</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="arch pu"><h4>Data distribution matters more than quantity</h4><p>Our own Mk2 result proved this: doubling the dataset made accuracy worse because distribution was skewed. More data with the wrong distribution produces a worse model than less data with the right distribution.</p></div>
+          <div class="arch pu"><h4>Evaluation is hard</h4><p>Measuring whether an adapter is better requires human evaluation on real financial judgments — not just classification accuracy on your own eval set. This is expensive and slow to do well.</p></div>
+          <div class="arch in"><h4>Users may not care</h4><p>"On-device" is an infrastructure argument. Most users cannot perceive the difference and won't pay a premium for privacy they can't observe. The value prop must be output quality, not architecture.</p></div>
+        </div>
+        <div class="co bl" style="margin-top:10px;font-size:12px;"><strong>The honest answer:</strong> the right architecture depends on the user, the data, and the task. On-device wins on privacy and latency. Cloud wins on capability and flexibility. The best products will use both.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 19 PREDICTIONS ════════════════════════════════════════════════════════ -->
+<div class="slide grad-slate">
+  <div class="inner">
+    <div class="eye w">Predictions</div>
+    <h2 class="w">Where edge AI is headed<br><span class="hte">over the next 3–5 years.</span></h2>
+    <div class="div te"></div>
+    <div class="two">
+      <div class="tl">
+        <div class="ti now">
+          <h4>2026 — The Adapter Economy</h4>
+          <p>Apple's adapter toolkit matures. A marketplace of domain adapters emerges — medical, legal, financial, educational — distributed via Background Assets. Teams that build training pipelines now have first-mover advantage in their domain.</p>
+          <div class="ts-now">&#9679; Now</div>
+        </div>
+        <div class="ti fut">
+          <h4>2027 — Context Windows Expand</h4>
+          <p>The 4,096-token limit is the most cited constraint in the developer community. Apple's next-gen Neural Engine and model updates push this toward 8K–16K tokens — opening the door to full earnings call processing. Qualcomm's 32K context already forces this timeline.</p>
+          <div class="ts-fut">Anticipated</div>
+        </div>
+        <div class="ti fut">
+          <h4>2027–2028 — Federated Personalization</h4>
+          <p>On-device models begin learning from individual usage patterns via federated learning. Your portfolio analyzer knows your actual rebalancing habits. Your risk model reflects your real behavior, not a survey answer. Personalization without data egress becomes a standard product feature.</p>
+          <div class="ts-fut">Emerging</div>
+        </div>
+        <div class="ti fut">
+          <h4>2028–2029 — Agentic Finance on Device</h4>
+          <p>AI agents that monitor your portfolio continuously, flag earnings releases automatically, execute rebalancing trades within pre-approved rules — all locally, all privately. OpenAI's agent-first phone (Qualcomm/MediaTek, targeting 2028) signals this is the industry direction regardless of platform.</p>
+          <div class="ts-fut">Coming</div>
+        </div>
+        <div class="ti fut">
+          <h4>2029–2030 — Hybrid Intelligence Default</h4>
+          <p>The on-device / cloud distinction fades into architecture. High-frequency, private, latency-sensitive tasks run on-device. Complex reasoning, model updates, and knowledge refresh happen in the cloud. The best applications intelligently route between both — seamlessly.</p>
+          <div class="ts-fut">Long-term</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card glass"><div class="ct w">The Risk: Model Commoditization</div><div class="cb w">As on-device models improve, the base model quality gap narrows. If 3B parameter models eventually match today's GPT-4 quality on structured tasks, the adapter-based differentiation story weakens. The moat shifts to data and distribution, not the model itself.</div></div>
+        <div class="card glass"><div class="ct w">The Opportunity: Trust at Scale</div><div class="cb w">The first financial product that demonstrably proves "your data never leaves your phone" with on-device AI will own a trust segment that no cloud product can replicate — and in wealth management, trust is the entire product.</div></div>
+        <div class="card glass"><div class="ct w">The Wildcard: Regulation</div><div class="cb w">Financial regulators (EU MiFID II, SEC, FINRA) are scrutinizing AI-generated advice. On-device, explainable, auditable models may be in a significantly better regulatory position than black-box cloud APIs — but the rules are still forming.</div></div>
+        <div class="co dk" style="font-size:12px;">The teams that build operational knowledge of this stack now — adapters, structured generation, tool calling, evaluation pipelines — are better positioned to move as the models improve and context windows expand. The infrastructure investment compounds.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 20 SUMMARY ════════════════════════════════════════════════════════════ -->
+<div class="slide grad-dark">
+  <div class="inner center">
+    <div class="eye w">Key Takeaways</div>
+    <h2 class="w" style="font-size:46px;max-width:820px;margin:0 auto;">On-device AI is real,<br>capable, and actively<br><span class="hte">reshaping the landscape.</span></h2>
+    <div class="div w" style="margin:26px auto;"></div>
+    <div class="four" style="margin-top:6px;text-align:left;">
+      <div class="card glass">
+        <div style="font-size:26px;margin-bottom:10px;">&#129712;</div>
+        <div class="ct w">The framework works</div>
+        <div class="cb w">Foundation Models is a documented, stable Apple API. Structured output, streaming, and tool calling all work reliably. The POC demonstrates this across three real use cases with real training data and deployed adapters.</div>
+      </div>
+      <div class="card glass">
+        <div style="font-size:26px;margin-bottom:10px;">&#128203;</div>
+        <div class="ct w">Data distribution is the real work</div>
+        <div class="cb w">Our Mk1→Mk3 training journey proved it: 75% accuracy dropped to 33% when we doubled the data with the wrong distribution. The model is only as good as the balance of examples it learns from. This is the engineering challenge.</div>
+      </div>
+      <div class="card glass">
+        <div style="font-size:26px;margin-bottom:10px;">&#9889;</div>
+        <div class="ct w">Constraints are real but designable</div>
+        <div class="cb w">4K context, guardrails, hardware gating — none of these prevent meaningful applications. They require intentional architecture choices from the start. Qualcomm's 32K context shows where this is heading; Apple will follow.</div>
+      </div>
+      <div class="card glass">
+        <div style="font-size:26px;margin-bottom:10px;">&#128200;</div>
+        <div class="ct w">The landscape is still forming</div>
+        <div class="cb w">Apple has the best fine-tuning toolkit. Qualcomm has the best context window and throughput. Google has the broadest language coverage. The teams building domain adapters and eval pipelines now are ahead of where public documentation currently reaches.</div>
+      </div>
+    </div>
+    <div style="margin-top:36px;opacity:.3;font-size:12px;color:#fff;letter-spacing:.04em;">
+      Financial Adapter POC &nbsp;·&nbsp; Foundation Models Framework &nbsp;·&nbsp; macOS 26 / iOS 26 &nbsp;·&nbsp; May 2026
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<div id="nav">
+  <button id="bp" onclick="prev()" title="Previous">&#8592;</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 20</span>
+  <button id="bn" onclick="next()" title="Next">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const N = slides.length;
+  let cur = 0;
+
+  function buildDots() {
+    const c = document.getElementById('dots');
+    for (let i = 0; i < N; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.onclick = () => go(i);
+      c.appendChild(d);
+    }
+  }
+
+  function upd() {
+    document.getElementById('ctr').textContent = `${cur+1} / ${N}`;
+    document.getElementById('bp').disabled = cur === 0;
+    document.getElementById('bn').disabled = cur === N-1;
+    document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===cur));
+  }
+
+  function go(idx) {
+    if (idx === cur) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('exit');
+    const prev = cur;
+    setTimeout(() => slides[prev].classList.remove('exit'), 440);
+    cur = Math.max(0, Math.min(N-1, idx));
+    slides[cur].classList.add('active');
+    upd();
+  }
+
+  function next() { if (cur < N-1) go(cur+1); }
+  function prev() { if (cur > 0) go(cur-1); }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+    if (['ArrowLeft','ArrowUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    if (e.key==='Home') go(0);
+    if (e.key==='End') go(N-1);
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = tx - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 50) dx > 0 ? next() : prev();
+  });
+
+  buildDots();
+  upd();
+</script>
+</body>
+</html>

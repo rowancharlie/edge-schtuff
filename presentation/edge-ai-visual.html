@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge AI: The Intelligence Shift — Visual Edition</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#07080f; --bg2:#0d0f1a; --surface:rgba(255,255,255,.04); --surface2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.09); --text:#e8eaf2; --muted:#7a7f9a; --accent:#6c8fff;
+  --accent2:#a78bfa; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  --google:#4285f4; --msft:#00a4ef; --meta:#1877f2; --qualcomm:#e31c37; --apple:#a8a9b3;
+  /* SwiftUI system colors */
+  --sw-bg:#1c1c1e; --sw-bg2:#2c2c2e; --sw-bg3:#3a3a3c; --sw-sep:rgba(255,255,255,.12);
+  --sw-blue:#0a84ff; --sw-green:#30d158; --sw-orange:#ff9f0a; --sw-red:#ff453a;
+  --sw-purple:#bf5af2; --sw-yellow:#ffd60a; --sw-teal:#5ac8fa; --sw-text:#fff; --sw-sec:#ebebf599;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,'SF Pro Display','Segoe UI',system-ui,sans-serif;overflow:hidden;}
+
+/* ─── DECK ─── */
+.deck{width:100vw;height:100vh;position:relative;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 52px;opacity:0;pointer-events:none;transition:opacity .38s ease;overflow:hidden;}
+.slide.active{opacity:1;pointer-events:all;}
+
+/* ─── NAV ─── */
+.nav{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:100;}
+.nd{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);cursor:pointer;transition:all .22s;}
+.nd.active{background:var(--accent);transform:scale(1.4);}
+.snum{position:fixed;bottom:26px;right:38px;font-size:11px;color:var(--muted);z-index:100;}
+
+/* ─── TYPE ─── */
+.eye{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+h1{font-size:clamp(34px,5vw,62px);font-weight:700;line-height:1.08;letter-spacing:-.025em;}
+h2{font-size:clamp(24px,3.2vw,42px);font-weight:700;line-height:1.12;letter-spacing:-.02em;}
+.gt{background:linear-gradient(135deg,#6c8fff,#a78bfa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(108,143,255,.08) 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 80% 80%,rgba(167,139,250,.06) 0%,transparent 60%);}
+.slide>*{position:relative;z-index:1;}
+
+/* ─── macOS WINDOW FRAME ─── */
+.mac-win{
+  background:var(--sw-bg);border-radius:14px;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);
+  display:flex;flex-direction:column;
+}
+.mac-tb{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:rgba(255,255,255,.04);border-bottom:1px solid var(--sw-sep);flex-shrink:0;
+}
+.mac-tl{display:flex;gap:7px;}
+.tl{width:12px;height:12px;border-radius:50%;}
+.tl-r{background:#ff5f57;}.tl-y{background:#ffbd2e;}.tl-g{background:#28c840;}
+.mac-title{font-size:12px;font-weight:600;color:rgba(255,255,255,.55);margin-left:auto;margin-right:auto;padding-right:60px;}
+.mac-body{display:flex;flex:1;min-height:0;overflow:hidden;}
+.mac-sidebar{width:160px;background:rgba(255,255,255,.03);border-right:1px solid var(--sw-sep);padding:12px 8px;flex-shrink:0;}
+.sb-item{padding:6px 10px;border-radius:8px;font-size:12px;color:rgba(255,255,255,.5);margin-bottom:2px;display:flex;align-items:center;gap:7px;}
+.sb-item.active{background:rgba(255,255,255,.1);color:var(--sw-text);}
+.sb-icon{font-size:13px;}
+.mac-content{flex:1;overflow:auto;padding:16px;}
+.mac-content::-webkit-scrollbar{width:5px;}
+.mac-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px;}
+
+/* ─── SwiftUI COMPONENTS ─── */
+.sw-card{background:var(--sw-bg2);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.sw-label-sec{font-size:10px;color:rgba(255,255,255,.45);margin-bottom:3px;}
+.sw-value{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;}
+.sw-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+.sw-badge-green{background:rgba(48,209,88,.15);color:var(--sw-green);}
+.sw-badge-orange{background:rgba(255,159,10,.15);color:var(--sw-orange);}
+.sw-badge-red{background:rgba(255,69,58,.15);color:var(--sw-red);}
+.sw-badge-blue{background:rgba(10,132,255,.15);color:var(--sw-blue);}
+.sw-badge-purple{background:rgba(191,90,242,.15);color:var(--sw-purple);}
+.sw-badge-yellow{background:rgba(255,214,10,.15);color:var(--sw-yellow);}
+.sw-row{display:flex;align-items:center;padding:9px 12px;background:var(--sw-bg2);border-radius:10px;margin-bottom:6px;gap:10px;}
+.sw-ticker{font-size:14px;font-weight:700;width:52px;flex-shrink:0;}
+.sw-company{font-size:11px;color:rgba(255,255,255,.5);flex:1;}
+.sw-num{font-size:11px;font-variant-numeric:tabular-nums;font-family:monospace;}
+.sw-drift-pos{color:var(--sw-orange);font-weight:700;}
+.sw-drift-neg{color:var(--sw-red);font-weight:700;}
+.sw-drift-zero{color:var(--sw-green);font-weight:700;}
+.sw-privacy{display:inline-flex;align-items:center;gap:6px;background:rgba(48,209,88,.1);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--sw-green);margin-bottom:12px;}
+.sw-progress{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin:8px 0;}
+.sw-progress-fill{height:100%;border-radius:2px;background:var(--sw-purple);}
+
+/* ─── Quick pick buttons ─── */
+.qpick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.qpick-btn{padding:4px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.15);font-size:11px;font-weight:600;color:rgba(255,255,255,.7);background:rgba(255,255,255,.05);}
+.qpick-btn.active{border-color:var(--sw-blue);color:var(--sw-blue);background:rgba(10,132,255,.1);}
+
+/* ─── SEC badge ─── */
+.sec-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(48,209,88,.1);border-radius:12px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--sw-green);margin-bottom:12px;}
+
+/* ─── Gauge SVG ─── */
+.gauge-wrap{display:flex;align-items:center;gap:20px;}
+
+/* ─── Comparison panel ─── */
+.cmp-panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cmp-base{background:rgba(10,132,255,.06);border:1px solid rgba(10,132,255,.2);border-radius:12px;padding:14px;}
+.cmp-adapter{background:rgba(191,90,242,.06);border:1px solid rgba(191,90,242,.2);border-radius:12px;padding:14px;}
+.cmp-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;}
+
+/* ─── iPHONE FRAME ─── */
+.iphone-shell{
+  width:248px;height:490px;background:#111113;
+  border-radius:50px;padding:12px 10px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.09),0 48px 120px rgba(0,0,0,.9);
+  flex-shrink:0;display:flex;flex-direction:column;
+}
+.iphone-screen{
+  flex:1;background:var(--sw-bg);border-radius:40px;
+  overflow:hidden;display:flex;flex-direction:column;min-height:0;
+}
+.iphone-di{width:100px;height:26px;background:#000;border-radius:18px;margin:10px auto 0;flex-shrink:0;}
+.iphone-status{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;flex-shrink:0;}
+.iphone-status-time{font-size:11px;font-weight:700;color:#fff;}
+.iphone-status-icons{display:flex;align-items:center;gap:4px;}
+.iphone-navbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:2px 14px 8px;flex-shrink:0;border-bottom:1px solid var(--sw-sep);
+}
+.iphone-navbar-title{font-size:16px;font-weight:700;color:#fff;}
+.iphone-content{flex:1;overflow:hidden;padding:8px 10px;min-height:0;}
+.iphone-tabbar{
+  display:flex;align-items:center;justify-content:space-around;
+  padding:6px 8px 4px;border-top:1px solid var(--sw-sep);
+  background:rgba(28,28,30,.97);flex-shrink:0;
+}
+.iphone-tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:rgba(255,255,255,.4);}
+.iphone-tab.active{color:var(--sw-blue);}
+.iphone-tab-icon{font-size:15px;line-height:1;}
+.iphone-home{width:100px;height:4px;border-radius:3px;background:rgba(255,255,255,.3);margin:5px auto 3px;flex-shrink:0;}
+
+/* ─── DIAGRAM / FLOW ─── */
+.diagram{width:100%;display:flex;justify-content:center;align-items:center;}
+.node{border-radius:12px;padding:12px 18px;text-align:center;font-size:12px;font-weight:600;}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;padding:0 8px;}
+.flow-row{display:flex;align-items:center;justify-content:center;gap:0;width:100%;}
+.flow-col{display:flex;flex-direction:column;align-items:center;gap:0;}
+
+/* ─── GENERAL CARD ─── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;}
+.feature-row{display:flex;align-items:flex-start;gap:13px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:11px;margin-bottom:9px;}
+.feature-icon{font-size:18px;flex-shrink:0;margin-top:2px;}
+.feature-title{font-size:13px;font-weight:650;margin-bottom:3px;}
+.feature-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* ─── BAR ─── */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.bar-label{font-size:11px;font-weight:600;width:110px;flex-shrink:0;}
+.bar-track{flex:1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.bar-val{font-size:11px;color:var(--muted);width:55px;text-align:right;flex-shrink:0;}
+
+/* ─── TIMELINE ─── */
+.tl{position:relative;padding-left:26px;width:auto;height:auto;border-radius:0;display:block;}
+.tl::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--border);}
+.tl-item{position:relative;margin-bottom:12px;}
+.tl-dot{position:absolute;left:-22px;top:4px;width:9px;height:9px;border-radius:50%;border:2px solid;background:var(--bg);}
+.tl-year{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px;}
+.tl-text{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* ─── PLAYER GRID ─── */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;}
+.pcard{border-radius:14px;padding:16px 18px;border:1px solid;}
+.pname{font-size:20px;font-weight:800;margin-bottom:4px;}
+.psub{font-size:11px;color:var(--muted);line-height:1.55;}
+.ptag{display:inline-block;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:4px;margin-top:8px;}
+
+/* ─── ADAPTER TABLE ─── */
+.atrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:11px;}
+.atrow:last-child{border-bottom:none;}
+.at-label{width:120px;font-weight:600;flex-shrink:0;}
+.at-base{flex:1;color:var(--muted);}
+.at-trained{flex:1;color:var(--green);font-weight:600;text-align:right;}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ══════════════════════════════════════════════════
+     S1 — TITLE
+══════════════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="hero-bg"></div>
+  <div style="text-align:center;max-width:820px;width:100%;">
+    <div class="eye">Technology Exploration · May 2026</div>
+    <h1 style="margin-bottom:18px;">Edge AI:<br><span class="gt">The Intelligence Shift</span></h1>
+    <p style="font-size:15px;color:var(--muted);max-width:540px;margin:0 auto 40px;line-height:1.7;">A hands-on survey of on-device AI — the ecosystem, the players, and what we built with Apple Intelligence.</p>
+    <!-- animated company dots -->
+    <div style="display:flex;justify-content:center;gap:32px;align-items:center;">
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(66,133,244,.15);border:1px solid rgba(66,133,244,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:800;color:#4285f4;font-size:14px;">G</div>
+        <div style="font-size:10px;color:var(--muted);">Google</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(0,164,239,.15);border:1px solid rgba(0,164,239,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:800;color:#00a4ef;font-size:14px;">M</div>
+        <div style="font-size:10px;color:var(--muted);">Microsoft</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(24,119,242,.15);border:1px solid rgba(24,119,242,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:800;color:#1877f2;font-size:14px;">f</div>
+        <div style="font-size:10px;color:var(--muted);">Meta</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(227,28,55,.15);border:1px solid rgba(227,28,55,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:800;color:#e31c37;font-size:11px;">QC</div>
+        <div style="font-size:10px;color:var(--muted);">Qualcomm</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(168,169,179,.12);border:1px solid rgba(168,169,179,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:18px;"></div>
+        <div style="font-size:10px;color:var(--muted);">Apple</div>
+      </div>
+      <div style="width:2px;height:40px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:800;color:var(--accent2);font-size:11px;">POC</div>
+        <div style="font-size:10px;color:var(--accent2);font-weight:600;">We built this</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S2 — WHY NOW (visual stats + animated bars)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div style="width:100%;max-width:980px;">
+    <div class="eye">The Inflection Point</div>
+    <h2 style="margin-bottom:28px;">2026 is the year AI <span class="gt">moves to the device</span></h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+      <!-- Left: market chart -->
+      <div class="card" style="padding:24px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;">Edge AI Market Growth</div>
+        <div class="bar-row"><div class="bar-label">2023</div><div class="bar-track"><div class="bar-fill" style="width:14%;background:rgba(108,143,255,.4);"></div></div><div class="bar-val">$14B</div></div>
+        <div class="bar-row"><div class="bar-label">2024</div><div class="bar-track"><div class="bar-fill" style="width:19%;background:rgba(108,143,255,.5);"></div></div><div class="bar-val">$19B</div></div>
+        <div class="bar-row"><div class="bar-label">2025</div><div class="bar-track"><div class="bar-fill" style="width:24%;background:var(--accent);"></div></div><div class="bar-val">$25B</div></div>
+        <div class="bar-row"><div class="bar-label" style="color:var(--green);font-weight:700;">2026 →</div><div class="bar-track"><div class="bar-fill" style="width:29%;background:var(--green);"></div></div><div class="bar-val" style="color:var(--green);font-weight:700;">$30B</div></div>
+        <div class="bar-row"><div class="bar-label">2030</div><div class="bar-track"><div class="bar-fill" style="width:58%;background:rgba(52,211,153,.4);"></div></div><div class="bar-val">$60B</div></div>
+        <div class="bar-row"><div class="bar-label">2033</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--green));"></div></div><div class="bar-val">$119B</div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:12px;">CAGR 21.7% · Source: Grand View Research 2026</div>
+      </div>
+      <!-- Right: key signals -->
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div class="feature-row" style="background:rgba(108,143,255,.06);border-color:rgba(108,143,255,.2);">
+          <div class="feature-icon">⚡</div>
+          <div>
+            <div class="feature-title">Inference now dominates compute</div>
+            <div class="feature-desc">~⅔ of all AI compute in 2026 is inference, up from ⅓ in 2023. Inference chip market exceeds $50B this year alone.</div>
+          </div>
+        </div>
+        <div class="feature-row" style="background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.2);">
+          <div class="feature-icon">🧠</div>
+          <div>
+            <div class="feature-title">NPUs standard in all flagships</div>
+            <div class="feature-desc">Intel, AMD, Qualcomm, Apple — every flagship device ships 40–85 TOPS of dedicated neural engine silicon in 2026.</div>
+          </div>
+        </div>
+        <div class="feature-row" style="background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.2);">
+          <div class="feature-icon">📉</div>
+          <div>
+            <div class="feature-title">Model quality vs. 3 years ago</div>
+            <div class="feature-desc">A 3B model today matches a 70B from 2023. MoE architectures and 4-bit quantization deliver quality in a fraction of the RAM.</div>
+          </div>
+        </div>
+        <div class="feature-row" style="background:rgba(167,139,250,.06);border-color:rgba(167,139,250,.2);">
+          <div class="feature-icon">🔒</div>
+          <div>
+            <div class="feature-title">Privacy becomes a product feature</div>
+            <div class="feature-desc">On-device = zero data leaves the device. No cloud API keys, no data residency issues, no per-token billing for sensitive workloads.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S3 — HOW ON-DEVICE AI WORKS (flow diagram)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div style="width:100%;max-width:900px;">
+    <div class="eye">Architecture</div>
+    <h2 style="margin-bottom:32px;">How on-device AI <span class="gt">actually works</span></h2>
+    <!-- Flow diagram -->
+    <div style="display:flex;flex-direction:column;gap:0;align-items:center;width:100%;">
+      <!-- Row 1: Input layer -->
+      <div style="display:flex;gap:12px;margin-bottom:16px;width:100%;justify-content:center;">
+        <div style="background:rgba(108,143,255,.1);border:1px solid rgba(108,143,255,.25);border-radius:10px;padding:12px 16px;text-align:center;width:140px;">
+          <div style="font-size:20px;margin-bottom:4px;">📝</div>
+          <div style="font-size:11px;font-weight:700;">User Prompt</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:3px;">Text / structured query</div>
+        </div>
+        <div style="display:flex;align-items:center;color:var(--muted);">→</div>
+        <div style="background:rgba(108,143,255,.1);border:1px solid rgba(108,143,255,.25);border-radius:10px;padding:12px 16px;text-align:center;width:140px;">
+          <div style="font-size:20px;margin-bottom:4px;">⚙️</div>
+          <div style="font-size:11px;font-weight:700;">Tokenizer</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:3px;">Text → token IDs</div>
+        </div>
+        <div style="display:flex;align-items:center;color:var(--muted);">→</div>
+        <div style="background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.35);border-radius:10px;padding:12px 16px;text-align:center;width:160px;">
+          <div style="font-size:20px;margin-bottom:4px;">🧠</div>
+          <div style="font-size:11px;font-weight:700;color:var(--accent2);">Base Model</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:3px;">~3B frozen weights · NPU</div>
+        </div>
+        <div style="display:flex;align-items:center;color:var(--muted);">+</div>
+        <div style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:12px 16px;text-align:center;width:140px;">
+          <div style="font-size:20px;margin-bottom:4px;">🔌</div>
+          <div style="font-size:11px;font-weight:700;color:var(--green);">LoRA Adapter</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:3px;">~160MB · domain tuned</div>
+        </div>
+        <div style="display:flex;align-items:center;color:var(--muted);">→</div>
+        <div style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:10px;padding:12px 16px;text-align:center;width:140px;">
+          <div style="font-size:20px;margin-bottom:4px;">📦</div>
+          <div style="font-size:11px;font-weight:700;">Structured Output</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:3px;">Typed JSON / Swift types</div>
+        </div>
+      </div>
+      <!-- Annotation row -->
+      <div style="display:flex;gap:0;width:100%;max-width:780px;padding:0 10px;">
+        <div style="flex:1;text-align:center;font-size:9px;color:var(--muted);">App code</div>
+        <div style="flex:1;text-align:center;font-size:9px;color:var(--muted);"></div>
+        <div style="flex:1;text-align:center;font-size:9px;color:var(--accent2);">OS-managed model</div>
+        <div style="flex:0;width:40px;"></div>
+        <div style="flex:1;text-align:center;font-size:9px;color:var(--green);">Your training</div>
+        <div style="flex:1;text-align:center;font-size:9px;color:var(--muted);"></div>
+        <div style="flex:1;text-align:center;font-size:9px;color:var(--muted);">App code</div>
+      </div>
+      <!-- LoRA detail -->
+      <div style="margin-top:28px;width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+        <div class="card-sm" style="border-color:rgba(167,139,250,.2);background:rgba(167,139,250,.05);">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px;">Base Model</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;">3.18B parameters, frozen. Managed by the OS. Never leaves the device. Shared by Siri, Writing Tools, and all apps.</div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.05);">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:8px;">LoRA Adapter</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;">66.6M trainable parameters (only 2%). Domain-specific. Trained by you. Activates at runtime, stacks on the base model.</div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(108,143,255,.2);background:rgba(108,143,255,.05);">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">Why It Works</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;">Base handles language. Adapter handles domain knowledge. You train 2% of params, get domain-expert behavior.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S4 — ECOSYSTEM (visual player grid)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div style="width:100%;max-width:980px;">
+    <div class="eye">The Landscape</div>
+    <h2 style="margin-bottom:22px;">Six platforms. <span class="gt">One convergence.</span></h2>
+    <div class="pgrid">
+      <div class="pcard" style="border-color:rgba(66,133,244,.25);background:rgba(66,133,244,.05);">
+        <div class="pname" style="color:#4285f4;">Google</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;">Gemma 4 + AICore</div>
+        <div class="psub">Open weights. MoE 26B (4B active). Built into Android AICore. AI Edge Gallery runs fully offline on iOS + Android. LoRA fine-tuning in minutes.</div>
+        <span class="ptag" style="background:rgba(66,133,244,.12);color:#4285f4;">Open · Android Native · Multimodal</span>
+      </div>
+      <div class="pcard" style="border-color:rgba(0,164,239,.25);background:rgba(0,164,239,.05);">
+        <div class="pname" style="color:#00a4ef;">Microsoft</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;">Phi-4 + Copilot+</div>
+        <div class="psub">Phi Silica ships via Windows Update to NPU. Phi-4-mini in Edge browser. 128K context. Best reasoning-per-param of any small model.</div>
+        <span class="ptag" style="background:rgba(0,164,239,.12);color:#00a4ef;">NPU-First · Windows Native</span>
+      </div>
+      <div class="pcard" style="border-color:rgba(24,119,242,.25);background:rgba(24,119,242,.05);">
+        <div class="pname" style="color:#1877f2;">Meta</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;">Llama 3.2 + ExecuTorch</div>
+        <div class="psub">1B/3B on-device, 128K context. ExecuTorch (50KB runtime) ships inside WhatsApp, Instagram, FB — billions of users today.</div>
+        <span class="ptag" style="background:rgba(24,119,242,.12);color:#1877f2;">Open Source · Scale</span>
+      </div>
+      <div class="pcard" style="border-color:rgba(227,28,55,.25);background:rgba(227,28,55,.05);">
+        <div class="pname" style="color:#e31c37;">Qualcomm</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;">AI Hub + Snapdragon NPU</div>
+        <div class="psub">Hexagon NPU: 46% faster gen-over-gen, 100x CPU speedup. 100+ pre-optimized models in AI Hub. Wear Elite brings NPU to watches.</div>
+        <span class="ptag" style="background:rgba(227,28,55,.12);color:#e31c37;">Silicon Enabler · Android + IoT</span>
+      </div>
+      <div class="pcard" style="border-color:rgba(91,123,255,.3);background:rgba(91,123,255,.05);">
+        <div class="pname" style="color:#5b7bff;">Samsung</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;">Galaxy AI + One UI 8.5</div>
+        <div class="psub">Galaxy S26 — 3rd gen AI phone. On-device Gemini for Scam Detection and Call Screening. Privacy-sensitive features stay local.</div>
+        <span class="ptag" style="background:rgba(91,123,255,.12);color:#5b7bff;">Consumer · Galaxy Hardware</span>
+      </div>
+      <div class="pcard" style="border-color:rgba(168,169,179,.22);background:rgba(168,169,179,.05);">
+        <div class="pname" style="color:var(--apple);">Apple</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;">Foundation Models + LoRA</div>
+        <div class="psub">~3B on-device. Custom .fmadapter bundles. Deepest OS integration — same model used by Siri, Writing Tools, and your app.</div>
+        <span class="ptag" style="background:rgba(168,169,179,.1);color:#a8a9b3;">Closed · Deepest OS Tie</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S5 — WHAT WE BUILT (overview)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="hero-bg"></div>
+  <div style="width:100%;max-width:960px;">
+    <div class="eye">Hands-On — Apple Intelligence POC</div>
+    <h2 style="margin-bottom:8px;">We built a financial intelligence app — <span class="gt">three features, three adapters</span></h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:24px;">Each feature required a trained LoRA adapter to achieve production-quality accuracy. All inference on-device. No cloud.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:22px;">
+      <div class="card" style="border-color:rgba(108,143,255,.25);background:rgba(108,143,255,.06);">
+        <div style="font-size:32px;margin-bottom:10px;">📊</div>
+        <div style="font-size:15px;font-weight:700;color:var(--accent);margin-bottom:6px;">Portfolio Drift</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px;">Tool calling + streaming. 12-holding analysis. ±1% boundary rule. Rebalancing recommendations with tax context.</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <span style="font-size:8px;background:rgba(108,143,255,.15);color:var(--accent);padding:2px 7px;border-radius:4px;font-weight:700;">TOOL CALLING</span>
+          <span style="font-size:8px;background:rgba(108,143,255,.15);color:var(--accent);padding:2px 7px;border-radius:4px;font-weight:700;">STREAMING</span>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.06);">
+        <div style="font-size:32px;margin-bottom:10px;">📰</div>
+        <div style="font-size:15px;font-weight:700;color:var(--green);margin-bottom:6px;">Earnings Signals</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px;">Live SEC EDGAR 8-K fetch. Sentiment (bullish/neutral/bearish). Guidance direction. Key financial figures structured.</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <span style="font-size:8px;background:rgba(52,211,153,.15);color:var(--green);padding:2px 7px;border-radius:4px;font-weight:700;">NLP EXTRACTION</span>
+          <span style="font-size:8px;background:rgba(52,211,153,.15);color:var(--green);padding:2px 7px;border-radius:4px;font-weight:700;">LIVE DATA</span>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(251,191,36,.25);background:rgba(251,191,36,.06);">
+        <div style="font-size:32px;margin-bottom:10px;">🔐</div>
+        <div style="font-size:15px;font-weight:700;color:var(--amber);margin-bottom:6px;">Risk Assessment</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px;">6-factor scoring (1–10). Concentration, volatility, liquidity, sector, geographic, drawdown. Prioritized mitigations.</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <span style="font-size:8px;background:rgba(251,191,36,.15);color:var(--amber);padding:2px 7px;border-radius:4px;font-weight:700;">MULTI-FACTOR</span>
+          <span style="font-size:8px;background:rgba(251,191,36,.15);color:var(--amber);padding:2px 7px;border-radius:4px;font-weight:700;">PRIVACY-FIRST</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="background:rgba(167,139,250,.05);border-color:rgba(167,139,250,.2);">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center;">
+        <div><div style="font-size:26px;font-weight:800;color:var(--accent2);">3</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;">LoRA Adapters</div></div>
+        <div><div style="font-size:26px;font-weight:800;color:var(--accent2);">500+</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;">Training Examples</div></div>
+        <div><div style="font-size:26px;font-weight:800;color:var(--green);">100%</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;">JSON Validity</div></div>
+        <div><div style="font-size:26px;font-weight:800;color:var(--amber);">M3 Pro</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;">Trained On-Device</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S6 — DASHBOARD (SwiftUI replica)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="eye">The App — SwiftUI</div>
+  <div style="width:100%;max-width:980px;">
+    <h2 style="margin-bottom:20px;">Dashboard View — <span class="gt">brokerage-grade UI</span></h2>
+    <div style="display:flex;gap:32px;align-items:flex-start;">
+      <div class="iphone-shell">
+        <div class="iphone-screen">
+          <div class="iphone-di"></div>
+          <div class="iphone-status">
+            <span class="iphone-status-time">9:41</span>
+            <div class="iphone-status-icons"><svg width="13" height="9" viewBox="0 0 13 9" fill="white"><rect x="0" y="3" width="2" height="6" rx="1"/><rect x="3" y="2" width="2" height="7" rx="1"/><rect x="6" y="1" width="2" height="8" rx="1"/><rect x="9" y="0" width="2" height="9" rx="1"/></svg>
+              <svg width="13" height="9" viewBox="0 0 13 9" fill="white"><path d="M6.5 2C8.7 2 10.7 2.9 12.1 4.4L13 3.5C11.3 1.7 9 .5 6.5.5S1.7 1.7 0 3.5l.9.9C2.3 2.9 4.3 2 6.5 2z"/><path d="M6.5 4c1.5 0 2.9.6 3.9 1.6l.9-.9C10 3.5 8.4 2.7 6.5 2.7S3 3.5 1.7 4.7l.9.9C3.6 4.6 5 4 6.5 4z"/><circle cx="6.5" cy="7.5" r="1.5"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x=".5" y=".5" width="18" height="10" rx="2.5" stroke="white" stroke-opacity=".35"/><rect x="2" y="2" width="13" height="7" rx="1.5" fill="white"/><path d="M20 3.5v4c.83-.37 1.4-1.17 1.4-2S20.83 3.87 20 3.5z" fill="white" fill-opacity=".4"/></svg></div>
+          </div>
+          <div class="iphone-navbar">
+            <span class="iphone-navbar-title">Portfolio</span>
+            <span style="font-size:10px;color:var(--sw-blue);font-weight:600;">Mar 4, 2026</span>
+          </div>
+          <div class="iphone-content">
+            <div style="margin-bottom:7px;">
+              <div style="font-size:11px;font-weight:700;">Meridian Family Trust</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.4);">Account #•••• 8472</div>
+            </div>
+            <div style="background:var(--sw-bg2);border-radius:12px;padding:9px 10px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:8px;color:rgba(255,255,255,.4);margin-bottom:2px;letter-spacing:.08em;">TOTAL VALUE</div>
+                <div style="font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;">$12,847,500</div>
+                <div style="font-size:9px;color:var(--sw-green);font-weight:600;margin-top:2px;">+$34,218 &nbsp;+0.27%</div>
+              </div>
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="7"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="#4f8ef7" stroke-width="7" stroke-dasharray="65.7 59.7" stroke-dashoffset="31.4" stroke-linecap="round"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="#34d399" stroke-width="7" stroke-dasharray="14.3 111.1" stroke-dashoffset="-34.3" stroke-linecap="round"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="#a78bfa" stroke-width="7" stroke-dasharray="17.3 108.1" stroke-dashoffset="-48.6" stroke-linecap="round"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="#fbbf24" stroke-width="7" stroke-dasharray="10.8 114.6" stroke-dashoffset="-65.9" stroke-linecap="round"/>
+                <text x="26" y="30" text-anchor="middle" fill="white" font-size="7" font-weight="700">7 assets</text>
+              </svg>
+            </div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;">Holdings</div>
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">AAPL</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">14.2% / 10.0%</span><span style="font-size:10px;color:var(--sw-orange);font-weight:700;font-family:monospace;">+4.2%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">NVDA</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">11.8% / 8.0%</span><span style="font-size:10px;color:var(--sw-orange);font-weight:700;font-family:monospace;">+3.8%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">MSFT</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">9.1% / 10.0%</span><span style="font-size:10px;color:var(--sw-green);font-weight:700;font-family:monospace;">−0.9%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">SPY</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">8.2% / 12.0%</span><span style="font-size:10px;color:var(--sw-red);font-weight:700;font-family:monospace;">−3.8%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">BND</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">7.1% / 10.0%</span><span style="font-size:10px;color:var(--sw-red);font-weight:700;font-family:monospace;">−2.9%</span></div>
+            </div>
+          </div>
+          <div class="iphone-tabbar">
+            <div class="iphone-tab active"><span class="iphone-tab-icon">📊</span>Portfolio</div>
+            <div class="iphone-tab "><span class="iphone-tab-icon">📰</span>Earnings</div>
+            <div class="iphone-tab "><span class="iphone-tab-icon">🔐</span>Risk</div>
+            <div class="iphone-tab"><span class="iphone-tab-icon">🧠</span>AI</div>
+          </div>
+          <div class="iphone-home"></div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:11px;padding-top:4px;">
+        <div class="feature-row" style="background:rgba(10,132,255,.06);border-color:rgba(10,132,255,.2);">
+          <div class="feature-icon">🏦</div>
+          <div><div class="feature-title">Real Portfolio Data</div><div class="feature-desc">Meridian Family Trust — $12.8M across 17 holdings. All values, drift percentages and allocations are live data driven by the app's model layer.</div></div>
+        </div>
+        <div class="feature-row" style="background:rgba(167,139,250,.06);border-color:rgba(167,139,250,.2);">
+          <div class="feature-icon">⚡</div>
+          <div><div class="feature-title">@Observable + Swift Charts</div><div class="feature-desc"><code style="font-size:10px;color:var(--accent2);">@Observable</code> drives reactive updates. The donut uses Swift Charts <code style="font-size:10px;color:var(--accent2);">SectorMark</code> — model output auto-reflects in the chart.</div></div>
+        </div>
+        <div class="feature-row" style="background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.2);">
+          <div class="feature-icon">🗂</div>
+          <div><div class="feature-title">4-Tab Navigation</div><div class="feature-desc">Portfolio · Earnings · Risk · AI Assistant. Each tab backed by a dedicated <code style="font-size:10px;color:var(--green);">LanguageModelSession</code> with domain-specific instructions.</div></div>
+        </div>
+        <div class="card" style="background:rgba(255,255,255,.03);">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Allocation Breakdown</div>
+          <div class="bar-row"><div class="bar-label" style="width:90px;font-size:10px;">US Equities</div><div class="bar-track"><div class="bar-fill" style="width:52%;background:#4f8ef7;"></div></div><div class="bar-val" style="font-size:10px;">52.3%</div></div>
+          <div class="bar-row"><div class="bar-label" style="width:90px;font-size:10px;">Index ETFs</div><div class="bar-track"><div class="bar-fill" style="width:14%;background:#a78bfa;"></div></div><div class="bar-val" style="font-size:10px;">13.8%</div></div>
+          <div class="bar-row"><div class="bar-label" style="width:90px;font-size:10px;">Fixed Income</div><div class="bar-track"><div class="bar-fill" style="width:11%;background:#34d399;"></div></div><div class="bar-val" style="font-size:10px;">11.4%</div></div>
+          <div class="bar-row"><div class="bar-label" style="width:90px;font-size:10px;">Real Assets</div><div class="bar-track"><div class="bar-fill" style="width:9%;background:#fbbf24;"></div></div><div class="bar-val" style="font-size:10px;">8.6%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S7 — PORTFOLIO DRIFT VIEW (SwiftUI replica)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="eye">Feature 1 — Portfolio Drift Detection</div>
+  <div style="width:100%;max-width:980px;">
+    <h2 style="margin-bottom:20px;">Drift analysis — <span class="gt">streaming structured output</span></h2>
+    <div style="display:flex;gap:32px;align-items:flex-start;">
+      <div class="iphone-shell">
+        <div class="iphone-screen">
+          <div class="iphone-di"></div>
+          <div class="iphone-status">
+            <span class="iphone-status-time">9:41</span>
+            <div class="iphone-status-icons"><svg width="13" height="9" viewBox="0 0 13 9" fill="white"><rect x="0" y="3" width="2" height="6" rx="1"/><rect x="3" y="2" width="2" height="7" rx="1"/><rect x="6" y="1" width="2" height="8" rx="1"/><rect x="9" y="0" width="2" height="9" rx="1"/></svg>
+              <svg width="13" height="9" viewBox="0 0 13 9" fill="white"><path d="M6.5 2C8.7 2 10.7 2.9 12.1 4.4L13 3.5C11.3 1.7 9 .5 6.5.5S1.7 1.7 0 3.5l.9.9C2.3 2.9 4.3 2 6.5 2z"/><path d="M6.5 4c1.5 0 2.9.6 3.9 1.6l.9-.9C10 3.5 8.4 2.7 6.5 2.7S3 3.5 1.7 4.7l.9.9C3.6 4.6 5 4 6.5 4z"/><circle cx="6.5" cy="7.5" r="1.5"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x=".5" y=".5" width="18" height="10" rx="2.5" stroke="white" stroke-opacity=".35"/><rect x="2" y="2" width="13" height="7" rx="1.5" fill="white"/><path d="M20 3.5v4c.83-.37 1.4-1.17 1.4-2S20.83 3.87 20 3.5z" fill="white" fill-opacity=".4"/></svg></div>
+          </div>
+          <div class="iphone-navbar">
+            <span class="iphone-navbar-title">Portfolio Drift</span>
+            <span style="background:rgba(191,90,242,.2);color:var(--sw-purple);border-radius:8px;padding:4px 10px;font-size:10px;font-weight:700;">✦ Analyze</span>
+          </div>
+          <div class="iphone-content">
+            <div style="background:rgba(191,90,242,.1);border-left:2px solid var(--sw-purple);border-radius:0 8px 8px 0;padding:7px 9px;margin-bottom:7px;">
+              <div style="font-size:8px;font-weight:700;color:var(--sw-purple);margin-bottom:3px;">✦ AI ANALYSIS</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.75);line-height:1.5;">5 of 12 on-target (±1%). AAPL &amp; NVDA most over-allocated. SPY &amp; BND need adding.</div>
+            </div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;">Holdings Analysis</div>
+            <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:7px;">
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">AAPL</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">14.2% vs 10.0%</span><span class="sw-badge sw-badge-orange" style="font-size:8px;">OVER +4.2%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">MSFT</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">9.1% vs 10.0%</span><span class="sw-badge sw-badge-green" style="font-size:8px;">ON TARGET</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">SPY</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">8.2% vs 12.0%</span><span class="sw-badge sw-badge-red" style="font-size:8px;">UNDER −3.8%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;font-weight:700;width:34px;flex-shrink:0;">BND</span><span style="font-size:8px;color:rgba(255,255,255,.4);flex:1;">7.1% vs 10.0%</span><span class="sw-badge sw-badge-red" style="font-size:8px;">UNDER −2.9%</span></div>
+            </div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;">Recommended Actions</div>
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:7px;"><span style="color:var(--sw-red);font-size:14px;flex-shrink:0;">↓</span><span style="font-size:10px;font-weight:700;flex:1;">SELL AAPL</span><span style="font-size:9px;color:var(--sw-red);font-family:monospace;font-weight:700;">−4.2%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:7px;"><span style="color:var(--sw-green);font-size:14px;flex-shrink:0;">↑</span><span style="font-size:10px;font-weight:700;flex:1;">BUY SPY</span><span style="font-size:9px;color:var(--sw-green);font-family:monospace;font-weight:700;">+3.8%</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:7px;"><span style="color:var(--sw-green);font-size:14px;flex-shrink:0;">↑</span><span style="font-size:10px;font-weight:700;flex:1;">BUY BND</span><span style="font-size:9px;color:var(--sw-green);font-family:monospace;font-weight:700;">+2.9%</span></div>
+            </div>
+          </div>
+          <div class="iphone-tabbar">
+            <div class="iphone-tab active"><span class="iphone-tab-icon">📊</span>Portfolio</div>
+            <div class="iphone-tab "><span class="iphone-tab-icon">📰</span>Earnings</div>
+            <div class="iphone-tab "><span class="iphone-tab-icon">🔐</span>Risk</div>
+            <div class="iphone-tab"><span class="iphone-tab-icon">🧠</span>AI</div>
+          </div>
+          <div class="iphone-home"></div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:11px;padding-top:4px;">
+        <div class="feature-row" style="background:rgba(191,90,242,.06);border-color:rgba(191,90,242,.2);">
+          <div class="feature-icon">🔁</div>
+          <div><div class="feature-title">Streaming Structured Output</div><div class="feature-desc"><code style="font-size:10px;color:var(--accent2);">streamResponse(to:generating:)</code> yields <code style="font-size:10px;color:var(--accent2);">PartiallyGenerated</code> values. The UI updates token-by-token as drift rows appear progressively.</div></div>
+        </div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:16px;">
+          <div style="font-size:11px;font-weight:700;margin-bottom:10px;">⎇ Adapter Comparison</div>
+          <div class="cmp-panel">
+            <div class="cmp-base"><div class="cmp-label" style="color:rgba(10,132,255,.8);">Base Model</div><div style="font-size:10px;color:rgba(255,255,255,.45);line-height:1.6;">Misses UNH at −1.1%<br>→ incorrectly "on-target"<br><br>MSFT −0.9% also<br>misclassified as under</div></div>
+            <div class="cmp-adapter"><div class="cmp-label" style="color:rgba(191,90,242,.9);">Adapter v3</div><div style="font-size:10px;color:rgba(255,255,255,.6);line-height:1.6;">UNH −1.1% correctly<br>flagged UNDER ✓<br><br>MSFT −0.9% correctly<br>classified ON TARGET ✓</div></div>
+          </div>
+        </div>
+        <div class="feature-row" style="background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.2);">
+          <div class="feature-icon">💡</div>
+          <div><div class="feature-title">±1% Boundary — The Key Test</div><div class="feature-desc">The adapter learns the business rule: holdings within ±1% are "on-target." The base model treats all negative drift as under-allocated.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S8 — EARNINGS SIGNAL VIEW (SwiftUI replica)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="eye">Feature 2 — Earnings Signal Extraction</div>
+  <div style="width:100%;max-width:980px;">
+    <h2 style="margin-bottom:20px;">Real SEC EDGAR data — <span class="gt">structured on-device</span></h2>
+    <div style="display:flex;gap:32px;align-items:flex-start;">
+      <div class="iphone-shell">
+        <div class="iphone-screen">
+          <div class="iphone-di"></div>
+          <div class="iphone-status">
+            <span class="iphone-status-time">9:41</span>
+            <div class="iphone-status-icons"><svg width="13" height="9" viewBox="0 0 13 9" fill="white"><rect x="0" y="3" width="2" height="6" rx="1"/><rect x="3" y="2" width="2" height="7" rx="1"/><rect x="6" y="1" width="2" height="8" rx="1"/><rect x="9" y="0" width="2" height="9" rx="1"/></svg>
+              <svg width="13" height="9" viewBox="0 0 13 9" fill="white"><path d="M6.5 2C8.7 2 10.7 2.9 12.1 4.4L13 3.5C11.3 1.7 9 .5 6.5.5S1.7 1.7 0 3.5l.9.9C2.3 2.9 4.3 2 6.5 2z"/><path d="M6.5 4c1.5 0 2.9.6 3.9 1.6l.9-.9C10 3.5 8.4 2.7 6.5 2.7S3 3.5 1.7 4.7l.9.9C3.6 4.6 5 4 6.5 4z"/><circle cx="6.5" cy="7.5" r="1.5"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x=".5" y=".5" width="18" height="10" rx="2.5" stroke="white" stroke-opacity=".35"/><rect x="2" y="2" width="13" height="7" rx="1.5" fill="white"/><path d="M20 3.5v4c.83-.37 1.4-1.17 1.4-2S20.83 3.87 20 3.5z" fill="white" fill-opacity=".4"/></svg></div>
+          </div>
+          <div class="iphone-navbar">
+            <span class="iphone-navbar-title">Earnings Signals</span>
+          </div>
+          <div class="iphone-content">
+            <div style="display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;margin-bottom:6px;">
+              <span style="padding:3px 9px;border-radius:7px;border:1px solid var(--sw-blue);font-size:9px;font-weight:700;color:var(--sw-blue);background:rgba(10,132,255,.1);flex-shrink:0;">AAPL</span>
+              <span style="padding:3px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.15);font-size:9px;font-weight:600;color:rgba(255,255,255,.6);flex-shrink:0;">NVDA</span>
+              <span style="padding:3px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.15);font-size:9px;font-weight:600;color:rgba(255,255,255,.6);flex-shrink:0;">MSFT</span>
+              <span style="padding:3px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.15);font-size:9px;font-weight:600;color:rgba(255,255,255,.6);flex-shrink:0;">AMZN</span>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(48,209,88,.1);border-radius:8px;padding:3px 8px;font-size:8px;font-weight:700;color:var(--sw-green);margin-bottom:6px;">✓ SEC EDGAR · 8-K filed Feb 1, 2026</div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;">Key Figures</div>
+            <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:10px;font-weight:700;flex:1;">Revenue</span><span style="font-size:10px;font-family:monospace;color:rgba(255,255,255,.8);">$124.3B</span><span class="sw-badge sw-badge-green" style="font-size:8px;">BEAT</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:10px;font-weight:700;flex:1;">EPS (diluted)</span><span style="font-size:10px;font-family:monospace;color:rgba(255,255,255,.8);">$2.40</span><span class="sw-badge sw-badge-green" style="font-size:8px;">BEAT</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:10px;font-weight:700;flex:1;">Services</span><span style="font-size:10px;font-family:monospace;color:rgba(255,255,255,.8);">$26.3B</span><span class="sw-badge sw-badge-green" style="font-size:8px;">BEAT</span></div>
+            </div>
+            <div style="display:flex;gap:5px;margin-bottom:6px;">
+              <div style="flex:1;background:var(--sw-bg2);border-radius:8px;padding:6px 8px;"><div style="font-size:8px;color:rgba(255,255,255,.4);margin-bottom:2px;">Guidance</div><span class="sw-badge sw-badge-green" style="font-size:8px;">↗ RAISED</span></div>
+              <div style="flex:1;background:var(--sw-bg2);border-radius:8px;padding:6px 8px;"><div style="font-size:8px;color:rgba(255,255,255,.4);margin-bottom:2px;">Sentiment</div><span class="sw-badge sw-badge-green" style="font-size:8px;">▲ BULLISH</span></div>
+            </div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;">Notable Signals</div>
+            <div style="background:var(--sw-bg2);border-radius:8px;padding:7px 8px;">
+              <div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:4px;"><span style="color:var(--sw-green);font-size:11px;flex-shrink:0;">★</span><div><div style="font-size:9px;font-weight:600;">Services record quarter</div><div style="font-size:8px;color:rgba(255,255,255,.4);">Positive surprise</div></div></div>
+              <div style="display:flex;align-items:flex-start;gap:6px;"><span style="color:var(--sw-blue);font-size:11px;flex-shrink:0;">📈</span><div><div style="font-size:9px;font-weight:600;">$110B buyback extended</div><div style="font-size:8px;color:rgba(255,255,255,.4);">Shareholder action</div></div></div>
+            </div>
+          </div>
+          <div class="iphone-tabbar">
+            <div class="iphone-tab "><span class="iphone-tab-icon">📊</span>Portfolio</div>
+            <div class="iphone-tab active"><span class="iphone-tab-icon">📰</span>Earnings</div>
+            <div class="iphone-tab "><span class="iphone-tab-icon">🔐</span>Risk</div>
+            <div class="iphone-tab"><span class="iphone-tab-icon">🧠</span>AI</div>
+          </div>
+          <div class="iphone-home"></div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:11px;padding-top:4px;">
+        <div class="feature-row" style="background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.2);">
+          <div class="feature-icon">🗂</div>
+          <div><div class="feature-title">Typed @Generable Output</div><div class="feature-desc">The model generates a typed <code style="font-size:10px;color:var(--green);">EarningsReport</code> Swift struct — not a string. Fields: <code style="font-size:10px;color:var(--green);">epsBeat</code>, <code style="font-size:10px;color:var(--green);">guidanceStatus</code>, <code style="font-size:10px;color:var(--green);">sentimentScore</code>. Zero parsing needed.</div></div>
+        </div>
+        <div class="feature-row" style="background:rgba(10,132,255,.06);border-color:rgba(10,132,255,.2);">
+          <div class="feature-icon">📋</div>
+          <div><div class="feature-title">SEC EDGAR Integration</div><div class="feature-desc">8-K filings pulled directly from EDGAR. On-device NLP means your research queries never reach an external API — protecting what you're watching.</div></div>
+        </div>
+        <div class="feature-row" style="background:rgba(255,159,10,.06);border-color:rgba(255,159,10,.2);">
+          <div class="feature-icon">🔍</div>
+          <div><div class="feature-title">Signal vs. Noise</div><div class="feature-desc">The model surfaces qualitative signals — buyback programs, guidance tone, segment acceleration — that don't appear in headline EPS numbers.</div></div>
+        </div>
+        <div class="card" style="background:rgba(255,255,255,.03);">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Swift struct — model return type</div>
+          <div style="font-family:monospace;font-size:10px;color:var(--muted);line-height:1.7;"><span style="color:var(--accent2);">@Generable</span> <span style="color:var(--amber);">struct</span> <span style="color:var(--green);">EarningsReport</span> {<br>&nbsp;&nbsp;<span style="color:var(--sw-blue);">let</span> revenueBeat: <span style="color:var(--amber);">Bool</span><br>&nbsp;&nbsp;<span style="color:var(--sw-blue);">let</span> epsActual: <span style="color:var(--amber);">Double</span><br>&nbsp;&nbsp;<span style="color:var(--sw-blue);">let</span> guidanceStatus: <span style="color:var(--green);">GuidanceStatus</span><br>&nbsp;&nbsp;<span style="color:var(--sw-blue);">let</span> overallSentiment: <span style="color:var(--green);">Sentiment</span><br>}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S9 — RISK ASSESSMENT VIEW (SwiftUI replica)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="eye">Feature 3 — Risk Assessment</div>
+  <div style="width:100%;max-width:980px;">
+    <h2 style="margin-bottom:20px;">6-factor risk scoring — <span class="gt">fully on-device</span></h2>
+    <div style="display:flex;gap:32px;align-items:flex-start;">
+      <div class="iphone-shell">
+        <div class="iphone-screen">
+          <div class="iphone-di"></div>
+          <div class="iphone-status">
+            <span class="iphone-status-time">9:41</span>
+            <div class="iphone-status-icons"><svg width="13" height="9" viewBox="0 0 13 9" fill="white"><rect x="0" y="3" width="2" height="6" rx="1"/><rect x="3" y="2" width="2" height="7" rx="1"/><rect x="6" y="1" width="2" height="8" rx="1"/><rect x="9" y="0" width="2" height="9" rx="1"/></svg>
+              <svg width="13" height="9" viewBox="0 0 13 9" fill="white"><path d="M6.5 2C8.7 2 10.7 2.9 12.1 4.4L13 3.5C11.3 1.7 9 .5 6.5.5S1.7 1.7 0 3.5l.9.9C2.3 2.9 4.3 2 6.5 2z"/><path d="M6.5 4c1.5 0 2.9.6 3.9 1.6l.9-.9C10 3.5 8.4 2.7 6.5 2.7S3 3.5 1.7 4.7l.9.9C3.6 4.6 5 4 6.5 4z"/><circle cx="6.5" cy="7.5" r="1.5"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x=".5" y=".5" width="18" height="10" rx="2.5" stroke="white" stroke-opacity=".35"/><rect x="2" y="2" width="13" height="7" rx="1.5" fill="white"/><path d="M20 3.5v4c.83-.37 1.4-1.17 1.4-2S20.83 3.87 20 3.5z" fill="white" fill-opacity=".4"/></svg></div>
+          </div>
+          <div class="iphone-navbar">
+            <span class="iphone-navbar-title">Risk Assessment</span>
+          </div>
+          <div class="iphone-content">
+            <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(48,209,88,.1);border-radius:8px;padding:3px 8px;font-size:8px;font-weight:700;color:var(--sw-green);margin-bottom:6px;">🔒 On-device · data never leaves device</div>
+            <div style="background:rgba(255,159,10,.08);border-radius:12px;padding:9px 10px;margin-bottom:6px;display:flex;align-items:center;gap:12px;">
+              <svg width="58" height="58" viewBox="0 0 58 58">
+                <circle cx="29" cy="29" r="22" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>
+                <circle cx="29" cy="29" r="22" fill="none" stroke="#ff9f0a" stroke-width="7" stroke-dasharray="83.0 55.4" stroke-dashoffset="34.6" stroke-linecap="round"/>
+                <text x="29" y="33" text-anchor="middle" fill="white" font-size="13" font-weight="800">6</text>
+                <text x="29" y="42" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="7">/10</text>
+              </svg>
+              <div>
+                <div style="font-size:8px;color:rgba(255,255,255,.4);letter-spacing:.08em;margin-bottom:3px;">OVERALL RISK</div>
+                <span class="sw-badge sw-badge-orange" style="font-size:10px;font-weight:800;">HIGH</span>
+                <div style="font-size:8px;color:rgba(255,255,255,.5);margin-top:4px;line-height:1.4;">Tech 37%<br>vs 28% benchmark</div>
+              </div>
+            </div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;">Risk Factors</div>
+            <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:10px;font-weight:600;flex:1;">Concentration</span><span style="font-size:8px;color:rgba(255,255,255,.4);">Top 3 = 35.3%</span><span class="sw-badge sw-badge-orange" style="font-size:8px;">7/10</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:10px;font-weight:600;flex:1;">Volatility</span><span style="font-size:8px;color:rgba(255,255,255,.4);">22.4% annualized</span><span class="sw-badge sw-badge-yellow" style="font-size:8px;">5/10</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:10px;font-weight:600;flex:1;">Liquidity</span><span style="font-size:8px;color:rgba(255,255,255,.4);">All public equities</span><span class="sw-badge sw-badge-green" style="font-size:8px;">2/10</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:10px;font-weight:600;flex:1;">Sector Exposure</span><span style="font-size:8px;color:rgba(255,255,255,.4);">Tech 37%</span><span class="sw-badge sw-badge-yellow" style="font-size:8px;">4/10</span></div>
+            </div>
+            <div style="font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;">Actions</div>
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;flex-shrink:0;">⚠</span><span style="font-size:9px;font-weight:700;flex:1;">Trim NVDA by 4%</span><span class="sw-badge sw-badge-red" style="font-size:7px;">IMMEDIATE</span></div>
+              <div style="display:flex;align-items:center;padding:5px 8px;background:var(--sw-bg2);border-radius:8px;gap:6px;"><span style="font-size:11px;flex-shrink:0;">🕐</span><span style="font-size:9px;font-weight:700;flex:1;">Increase BND to 10%</span><span class="sw-badge sw-badge-orange" style="font-size:7px;">SHORT-TERM</span></div>
+            </div>
+          </div>
+          <div class="iphone-tabbar">
+            <div class="iphone-tab "><span class="iphone-tab-icon">📊</span>Portfolio</div>
+            <div class="iphone-tab "><span class="iphone-tab-icon">📰</span>Earnings</div>
+            <div class="iphone-tab active"><span class="iphone-tab-icon">🔐</span>Risk</div>
+            <div class="iphone-tab"><span class="iphone-tab-icon">🧠</span>AI</div>
+          </div>
+          <div class="iphone-home"></div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:11px;padding-top:4px;">
+        <div class="feature-row" style="background:rgba(48,209,88,.06);border-color:rgba(48,209,88,.2);">
+          <div class="feature-icon">🔒</div>
+          <div><div class="feature-title">Privacy by Architecture</div><div class="feature-desc">Full portfolio exposure is maximally sensitive data. On-device inference means no server call exists — not just a policy, a structural guarantee.</div></div>
+        </div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:16px;">
+          <div style="font-size:11px;font-weight:700;margin-bottom:10px;">⎇ Adapter vs Base Model</div>
+          <div class="cmp-panel">
+            <div class="cmp-base"><div class="cmp-label" style="color:rgba(10,132,255,.8);">Base Model</div><div style="font-size:10px;color:rgba(255,255,255,.45);line-height:1.6;">Score 6/10<br>"Some concentration risk"<br>No benchmarks cited<br>Generic advice only</div></div>
+            <div class="cmp-adapter"><div class="cmp-label" style="color:rgba(191,90,242,.9);">Adapter v3</div><div style="font-size:10px;color:rgba(255,255,255,.6);line-height:1.6;">Score 6/10 HIGH ✓<br>37% vs 28% S&amp;P500<br>Beta 1.18 → 1.02<br>Specific trim amounts ✓</div></div>
+          </div>
+        </div>
+        <div class="feature-row" style="background:rgba(255,159,10,.06);border-color:rgba(255,159,10,.2);">
+          <div class="feature-icon">📊</div>
+          <div><div class="feature-title">6 Risk Dimensions</div><div class="feature-desc">Concentration · Volatility · Liquidity · Sector · Geographic · Drawdown. Prioritized actions: IMMEDIATE, SHORT-TERM, LONG-TERM.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S10 — LORA TRAINING FLOW
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div style="width:100%;max-width:980px;">
+    <div class="eye">How We Trained the Adapters</div>
+    <h2 style="margin-bottom:24px;">LoRA training — <span class="gt">domain knowledge in 160MB</span></h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <!-- Left: flow diagram -->
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Training Pipeline</div>
+        <!-- Step 1 -->
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:4px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(108,143,255,.2);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--accent);flex-shrink:0;">1</div>
+          <div class="card-sm" style="flex:1;border-color:rgba(108,143,255,.2);background:rgba(108,143,255,.05);">
+            <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:3px;">Design Training Data</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5;">Hand-crafted JSONL chat format. 500+ examples covering edge cases, boundary conditions, and expert domain reasoning.</div>
+          </div>
+        </div>
+        <div style="width:2px;height:16px;background:var(--border);margin-left:15px;margin-bottom:4px;"></div>
+        <!-- Step 2 -->
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:4px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(52,211,153,.2);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--green);flex-shrink:0;">2</div>
+          <div class="card-sm" style="flex:1;border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.05);">
+            <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:3px;">Run Apple's Training Toolkit</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5;">Python 3.11 · PyTorch MPS on Apple Silicon · LoRA rank 32 · 66.6M trainable params · ~1–2 hours per adapter.</div>
+          </div>
+        </div>
+        <div style="width:2px;height:16px;background:var(--border);margin-left:15px;margin-bottom:4px;"></div>
+        <!-- Step 3 -->
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:4px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(251,191,36,.2);border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--amber);flex-shrink:0;">3</div>
+          <div class="card-sm" style="flex:1;border-color:rgba(251,191,36,.2);background:rgba(251,191,36,.05);">
+            <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:3px;">Export .fmadapter</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5;">Output: ~127–159 MB bundle. Placed in <code style="font-family:monospace;font-size:10px;">~/Documents/Adapters/</code>. Loaded at runtime via <code style="font-family:monospace;font-size:10px;">AdapterManager</code>.</div>
+          </div>
+        </div>
+        <div style="width:2px;height:16px;background:var(--border);margin-left:15px;margin-bottom:4px;"></div>
+        <!-- Step 4 -->
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(167,139,250,.2);border:2px solid var(--accent2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--accent2);flex-shrink:0;">4</div>
+          <div class="card-sm" style="flex:1;border-color:rgba(167,139,250,.2);background:rgba(167,139,250,.05);">
+            <div style="font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:3px;">Compare Live in App</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5;">AdapterComparisonSection runs base + adapter simultaneously. Same prompt, side-by-side output quality comparison.</div>
+          </div>
+        </div>
+      </div>
+      <!-- Right: what training buys -->
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">What the Adapter Changes</div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="atrow"><div class="at-label">Classification</div><div class="at-base">Base: ~70% on domain tasks</div><div class="at-trained">Adapter: 90%+</div></div>
+          <div class="atrow"><div class="at-label">JSON validity</div><div class="at-base">Base: occasional breaks</div><div class="at-trained">Adapter: 100%</div></div>
+          <div class="atrow"><div class="at-label">Boundary cases</div><div class="at-base">Base: misses ±1% edge</div><div class="at-trained">Adapter: correct ✓</div></div>
+          <div class="atrow"><div class="at-label">Reasoning depth</div><div class="at-base">Base: generic</div><div class="at-trained">Adapter: cites data ✓</div></div>
+          <div class="atrow"><div class="at-label">Domain vocabulary</div><div class="at-base">Base: general finance</div><div class="at-trained">Adapter: expert ✓</div></div>
+        </div>
+        <div class="card" style="background:rgba(167,139,250,.05);border-color:rgba(167,139,250,.2);">
+          <div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:8px;">The Key Insight</div>
+          <p style="font-size:12px;color:var(--muted);line-height:1.65;">Base models are commoditizing. The adapter — trained on your proprietary domain data — is where differentiation lives. 160MB of learned expertise, no cloud required.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S11 — APPLE VS FIELD (honest visual)
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div style="width:100%;max-width:980px;">
+    <div class="eye">Honest Assessment</div>
+    <h2 style="margin-bottom:24px;">Where Apple <span style="color:var(--apple);">excels</span> — and where it <span style="color:var(--red);">falls short</span></h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <!-- Strengths -->
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:12px;">Apple's Unique Advantages</div>
+        <div class="feature-row" style="border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.05);">
+          <div class="feature-icon" style="font-size:16px;">🏗️</div>
+          <div><div class="feature-title" style="font-size:12px;">Deepest OS integration</div><div class="feature-desc">Same model powers Siri, Writing Tools, and your app. Share context, use system data, no setup required.</div></div>
+        </div>
+        <div class="feature-row" style="border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.05);">
+          <div class="feature-icon" style="font-size:16px;">🔒</div>
+          <div><div class="feature-title" style="font-size:12px;">Privacy guarantee</div><div class="feature-desc">Zero data leaves the device — by architecture, not policy. No API keys, no data residency risk.</div></div>
+        </div>
+        <div class="feature-row" style="border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.05);">
+          <div class="feature-icon" style="font-size:16px;">⚡</div>
+          <div><div class="feature-title" style="font-size:12px;">Instant, zero-latency</div><div class="feature-desc">No network round trip. Response starts in milliseconds. Works offline. No cold-start.</div></div>
+        </div>
+      </div>
+      <!-- Gaps -->
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:12px;">Apple's Real Gaps vs. Open Field</div>
+        <div style="background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);border-radius:11px;padding:12px 14px;margin-bottom:8px;">
+          <div style="font-size:10px;font-weight:700;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Context Window</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Apple: 4K tokens. Llama 4 Scout: 10M tokens. Entire financial reports can't fit.</div>
+          <div class="bar-row"><div class="bar-label" style="font-size:10px;color:var(--red);">Apple 4K</div><div class="bar-track"><div class="bar-fill" style="width:2%;background:var(--red);"></div></div></div>
+          <div class="bar-row"><div class="bar-label" style="font-size:10px;">Phi-4-mini 128K</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--msft);"></div></div></div>
+          <div class="bar-row" style="margin-bottom:0;"><div class="bar-label" style="font-size:10px;">Llama 4 10M</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,var(--meta),var(--accent2));"></div></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.18);border-radius:10px;padding:10px;">
+            <div style="font-size:9px;font-weight:700;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Guardrail False Positives</div>
+            <div style="font-size:10px;color:var(--muted);line-height:1.5;">Financial terms like "risk" and "loss" trigger Apple's safety layer unpredictably.</div>
+          </div>
+          <div style="background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.18);border-radius:10px;padding:10px;">
+            <div style="font-size:9px;font-weight:700;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Closed Model</div>
+            <div style="font-size:10px;color:var(--muted);line-height:1.5;">No inspection. No version control. No rollback. Apple controls the base model entirely.</div>
+          </div>
+          <div style="background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.18);border-radius:10px;padding:10px;">
+            <div style="font-size:9px;font-weight:700;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Hardware Gated</div>
+            <div style="font-size:10px;color:var(--muted);line-height:1.5;">M1+ / A17 Pro+ only. Open models run on any 16GB+ Mac, PC, or Android device.</div>
+          </div>
+          <div style="background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.18);border-radius:10px;padding:10px;">
+            <div style="font-size:9px;font-weight:700;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Reasoning Quality</div>
+            <div style="font-size:10px;color:var(--muted);line-height:1.5;">~3B base lags Phi-4-mini (3.8B) on reasoning benchmarks at comparable size.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S12 — HYBRID ARCHITECTURE
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div style="width:100%;max-width:880px;text-align:center;">
+    <div class="eye">The Right Architecture</div>
+    <h2 style="margin-bottom:12px;">Not cloud vs. edge. <span class="gt">Route smartly.</span></h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:32px;max-width:580px;margin-left:auto;margin-right:auto;">Each tool for what it does best. Apple for OS-native consumer UX. Open models for long-context enterprise work. Cloud for the frontier.</p>
+
+    <!-- Decision flow diagram -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:24px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;">Routing Decision Flow</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:0;">
+        <!-- Start -->
+        <div style="background:rgba(108,143,255,.1);border:1px solid rgba(108,143,255,.25);border-radius:10px;padding:10px 14px;text-align:center;width:110px;">
+          <div style="font-size:11px;font-weight:700;">Incoming Task</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;padding:0 8px;">
+          <div style="font-size:18px;color:var(--muted);">→</div>
+        </div>
+        <!-- Decision -->
+        <div style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:10px;padding:10px 14px;text-align:center;width:130px;">
+          <div style="font-size:10px;font-weight:700;color:var(--amber);">Context length?</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:2px;">Short &lt;4K / Long &gt;4K</div>
+        </div>
+        <!-- Branches -->
+        <div style="display:flex;flex-direction:column;gap:14px;margin:0 8px;">
+          <div style="font-size:11px;color:var(--green);">Short ↗</div>
+          <div style="font-size:11px;color:var(--amber);">Long ↘</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <!-- Apple branch -->
+          <div style="background:rgba(168,169,179,.08);border:1px solid rgba(168,169,179,.2);border-radius:10px;padding:10px 14px;text-align:center;width:130px;">
+            <div style="font-size:11px;font-weight:700;color:var(--apple);">Apple Intelligence</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">LoRA adapter · OS-native · instant</div>
+          </div>
+          <!-- Open model branch -->
+          <div style="background:rgba(108,143,255,.08);border:1px solid rgba(108,143,255,.2);border-radius:10px;padding:10px 14px;text-align:center;width:130px;">
+            <div style="font-size:11px;font-weight:700;color:var(--accent);">Llama / Phi / Gemma</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">128K context · fully private</div>
+          </div>
+        </div>
+        <div style="font-size:14px;color:var(--muted);padding:0 8px;">+</div>
+        <!-- Cloud overflow -->
+        <div style="background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:10px 14px;text-align:center;width:120px;">
+          <div style="font-size:11px;font-weight:700;color:var(--green);">Cloud Overflow</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:2px;">10M context · non-sensitive</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+      <div class="card-sm" style="border-color:rgba(168,169,179,.2);background:rgba(168,169,179,.04);">
+        <div style="font-size:13px;font-weight:700;color:var(--apple);margin-bottom:4px;">Apple</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.5;">Siri integration, Writing Tools, real-time suggestions, consumer-facing UX, OS-gated security</div>
+      </div>
+      <div class="card-sm" style="border-color:rgba(108,143,255,.2);background:rgba(108,143,255,.04);">
+        <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px;">Open Local Models</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.5;">Document analysis, long-context enterprise, inspectable weights, cross-platform deployment</div>
+      </div>
+      <div class="card-sm" style="border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.04);">
+        <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px;">Cloud APIs</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.5;">Frontier capabilities, million-token context, batch processing, non-sensitive workloads</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S13 — WHAT'S NEXT
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div style="width:100%;max-width:980px;">
+    <div class="eye">Looking Ahead</div>
+    <h2 style="margin-bottom:16px;">The edge AI roadmap — <span class="gt">2026 to 2030</span></h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+      <div>
+        <!-- Visual timeline -->
+        <div class="tl">
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--green);background:rgba(52,211,153,.2);"></div>
+            <div class="tl-year" style="color:var(--green);">2026 — Now</div>
+            <div class="tl-text">NPUs standard on all flagships. First-gen developer APIs ship. LoRA adapters democratize domain fine-tuning. Edge inference volume surpasses cloud inference.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--accent);background:rgba(108,143,255,.2);"></div>
+            <div class="tl-year" style="color:var(--accent);">2027–2028</div>
+            <div class="tl-text">Context windows expand on-device (Apple likely to 32K+). Federated fine-tuning: models improve from your data without centralizing it. Multimodal on-device is standard.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--amber);background:rgba(251,191,36,.2);"></div>
+            <div class="tl-year" style="color:var(--amber);">2029–2030</div>
+            <div class="tl-text">Personal models learn continuously from your device. Quality parity between on-device and cloud for most tasks. AI inference is as invisible as a browser address bar.</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div class="feature-row" style="border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.05);">
+          <div class="feature-icon">❓</div>
+          <div><div class="feature-title">Will Apple open the model weights?</div><div class="feature-desc">Competitors offer full inspection. Closed weights limit developer trust and enterprise adoption for regulated industries.</div></div>
+        </div>
+        <div class="feature-row" style="border-color:rgba(108,143,255,.2);background:rgba(108,143,255,.05);">
+          <div class="feature-icon">❓</div>
+          <div><div class="feature-title">Cross-platform LoRA portability?</div><div class="feature-desc">Today each platform has its own adapter format. ONNX-style standardization would unlock reuse across Apple, Google, Microsoft.</div></div>
+        </div>
+        <div class="feature-row" style="border-color:rgba(251,191,36,.2);background:rgba(251,191,36,.05);">
+          <div class="feature-icon">❓</div>
+          <div><div class="feature-title">Who wins wearables?</div><div class="feature-desc">Qualcomm Wear Elite brings a 2B-param NPU to watches in 2026. The next edge AI battleground may not be in your pocket.</div></div>
+        </div>
+        <div class="feature-row" style="border-color:rgba(167,139,250,.2);background:rgba(167,139,250,.05);">
+          <div class="feature-icon">❓</div>
+          <div><div class="feature-title">Where is the domain data moat?</div><div class="feature-desc">Infrastructure is solved. Who builds proprietary training datasets for finance, healthcare, legal? That is the real opportunity.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     S14 — CLOSE
+══════════════════════════════════════════════════ -->
+<div class="slide" id="s14">
+  <div class="hero-bg"></div>
+  <div style="max-width:740px;text-align:center;width:100%;">
+    <div class="eye">Key Takeaways</div>
+    <h2 style="margin-bottom:20px;">What we learned <span class="gt">building at the edge</span></h2>
+    <div style="text-align:left;margin-bottom:24px;">
+      <div style="display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;">
+        <div style="font-size:26px;font-weight:800;color:var(--accent2);line-height:1;flex-shrink:0;width:30px;">1</div>
+        <div><div style="font-size:14px;font-weight:650;margin-bottom:3px;">Edge AI is a platform war, not a model war</div><div style="font-size:12px;color:var(--muted);line-height:1.55;">The winner isn't the biggest model — it's the one most embedded in the user's daily environment. Google, Microsoft, Apple, and Meta are all racing to own that layer.</div></div>
+      </div>
+      <div style="display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;">
+        <div style="font-size:26px;font-weight:800;color:var(--accent2);line-height:1;flex-shrink:0;width:30px;">2</div>
+        <div><div style="font-size:14px;font-weight:650;margin-bottom:3px;">Domain adapters are the real moat</div><div style="font-size:12px;color:var(--muted);line-height:1.55;">Base models are commoditizing fast. A LoRA adapter trained on your proprietary domain data — financial, legal, medical — is where differentiation lives. We proved this hands-on.</div></div>
+      </div>
+      <div style="display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;">
+        <div style="font-size:26px;font-weight:800;color:var(--accent2);line-height:1;flex-shrink:0;width:30px;">3</div>
+        <div><div style="font-size:14px;font-weight:650;margin-bottom:3px;">Apple excels at integration; open models lead on capability</div><div style="font-size:12px;color:var(--muted);line-height:1.55;">Hybrid routing — Apple for OS-native UX, open models for long-context tasks — is the pragmatic architecture for 2026.</div></div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div style="font-size:26px;font-weight:800;color:var(--accent2);line-height:1;flex-shrink:0;width:30px;">4</div>
+        <div><div style="font-size:14px;font-weight:650;margin-bottom:3px;">Infrastructure is solved. The domain question isn't.</div><div style="font-size:12px;color:var(--muted);line-height:1.55;">Hardware is ready. Models are capable. What remains: who builds the training data, the domain expertise, and the deployment pipelines. That's the opportunity.</div></div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 22px;font-size:12px;color:var(--muted);">
+      Explored May 2026 · Apple M3 Pro · Foundation Models Framework · LoRA Rank 32 · 500+ training examples
+    </div>
+  </div>
+</div>
+
+</div><!-- end deck -->
+
+<!-- NAV -->
+<div class="nav" id="nav"></div>
+<div class="snum" id="snum"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const nav = document.getElementById('nav');
+const snum = document.getElementById('snum');
+let cur = 0;
+const total = slides.length;
+slides.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'nd' + (i===0?' active':'');
+  d.addEventListener('click', () => goTo(i));
+  nav.appendChild(d);
+});
+function goTo(i) {
+  slides[cur].classList.remove('active'); nav.children[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(total-1, i));
+  slides[cur].classList.add('active'); nav.children[cur].classList.add('active');
+  snum.textContent = `${cur+1} / ${total}`;
+}
+snum.textContent = `1 / ${total}`;
+document.addEventListener('keydown', e => {
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();goTo(cur+1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();goTo(cur-1);}
+});
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)goTo(cur+(dx<0?1:-1));},{passive:true});
+</script>
+</body>
+</html>

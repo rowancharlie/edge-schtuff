@@ -1,0 +1,45 @@
+# Python virtual environments
+apple-mlx-env/
+adapter-training-env/
+
+# Swift build artifacts
+.build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+DerivedData/
+
+# macOS
+.DS_Store
+*.swp
+*~
+__MACOSX/
+
+# Adapter checkpoints & exports (large binary files)
+adapter-training/checkpoints/**/*.pt
+adapter-training/exports/**/*.bin
+adapter-training/exports/**/*.mil
+
+# Apple adapter toolkit (downloaded separately, ~1GB with model weights)
+adapter-toolkit/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.idea/
+.vscode/
+
+# Generated / large files
+adapter-training/checkpoints/
+__pycache__/
+*.pyc
+*.xcuserstate
+.DS_Store
+adapter-training-env/
+apple-mlx-env/
+adapter-toolkit/
+.build/

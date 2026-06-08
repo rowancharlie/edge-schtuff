@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Intelligent Bank — Edge AI Vision & Proof</title>
+<style>
+  :root {
+    --gold:   #C9A84C;
+    --gold2:  #E8C96A;
+    --ink:    #0F0E0C;
+    --mist:   rgba(255,255,255,.07);
+    --blue:   #4A9EFF;
+    --teal:   #3ECFB2;
+    --coral:  #FF6B6B;
+    --lav:    #B39DFF;
+    --sage:   #7FBF8F;
+    --green:  #34C759;
+    --orange: #FF9F0A;
+    --red:    #FF3B30;
+    --purple: #8E44FF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+    background: #000; overflow: hidden; width: 100vw; height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #deck { width: 100%; height: 100%; position: relative; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .5s cubic-bezier(.4,0,.2,1), transform .5s cubic-bezier(.4,0,.2,1);
+    transform: scale(.97) translateY(12px);
+    padding: 50px 68px;
+  }
+  .slide.active { opacity: 1; pointer-events: all; transform: scale(1) translateY(0); }
+  .slide.exit   { opacity: 0; transform: scale(1.02) translateY(-10px); }
+
+  .bg-hero   { background: radial-gradient(ellipse 80% 55% at 50% 35%, rgba(201,168,76,.11) 0%, transparent 70%), linear-gradient(155deg,#07070A 0%,#0E0E1C 100%); }
+  .bg-night  { background: linear-gradient(155deg,#070709 0%,#0E0E1A 100%); }
+  .bg-void   { background: linear-gradient(155deg,#050508 0%,#0A0A14 100%); }
+  .bg-slate  { background: linear-gradient(155deg,#080C10 0%,#0C1A28 100%); }
+  .bg-dusk   { background: linear-gradient(155deg,#0A0608 0%,#1A0E18 100%); }
+  .bg-forest { background: linear-gradient(155deg,#050C08 0%,#091508 100%); }
+  .bg-dark   { background: #09090B; }
+  .bg-amber  { background: linear-gradient(155deg,#100B00 0%,#1E1400 55%,#2A1A00 100%); }
+  .bg-crimson { background: linear-gradient(155deg,#0C0304 0%,#1A0608 55%,#240A0C 100%); }
+
+  .inner  { max-width: 1100px; width: 100%; }
+  .two    { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .three  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; align-items: start; }
+  .four   { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 18px; align-items: start; }
+  .center { text-align: center; }
+
+  .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 16px; color: var(--gold); }
+  .eyebrow.te { color: var(--teal); }
+  .eyebrow.lv { color: var(--lav); }
+  .eyebrow.re { color: var(--coral); }
+  .eyebrow.w  { color: rgba(255,255,255,.35); }
+
+  .headline { font-size: 52px; font-weight: 700; line-height: 1.06; letter-spacing: -.022em; color: #fff; }
+  .headline.lg { font-size: 66px; }
+  .headline.sm { font-size: 42px; }
+
+  .sub { font-size: 18px; font-weight: 400; line-height: 1.6; color: rgba(255,255,255,.5); margin-top: 16px; max-width: 620px; }
+  .body-txt { font-size: 15px; line-height: 1.75; color: rgba(255,255,255,.52); }
+
+  .rule { width: 34px; height: 2px; border-radius: 2px; background: var(--gold); margin: 20px 0; }
+  .rule.te { background: var(--teal); }
+  .rule.lv { background: var(--lav); }
+  .rule.re { background: var(--coral); }
+  .rule.w  { background: rgba(255,255,255,.22); }
+
+  .chapter-badge {
+    display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .24em;
+    text-transform: uppercase; padding: 5px 14px; border-radius: 100px;
+    background: rgba(201,168,76,.1); border: 1px solid rgba(201,168,76,.25);
+    color: var(--gold); margin-bottom: 20px;
+  }
+
+  .scene-n {
+    font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--gold); display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+  }
+  .scene-n::after { content:''; flex:0 0 28px; height:1px; background:var(--gold); opacity:.45; }
+
+  .card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 22px; }
+  .ct { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .cb { font-size: 12.5px; line-height: 1.65; color: rgba(255,255,255,.48); }
+
+  .arch { padding: 15px 18px; border-radius: 11px; border-left: 3px solid; background: rgba(255,255,255,.04); }
+  .arch h4 { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .arch p  { font-size: 12px; line-height: 1.55; color: rgba(255,255,255,.45); }
+
+  .notif {
+    display: flex; align-items: flex-start; gap: 11px;
+    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09);
+    border-radius: 13px; padding: 13px 15px; margin-bottom: 8px;
+  }
+  .notif-ico { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .notif-t h4 { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .notif-t p  { font-size: 11.5px; color: rgba(255,255,255,.45); line-height: 1.5; }
+
+  .vig { border-radius: 14px; padding: 18px 20px; border: 1px solid; margin-bottom: 10px; }
+  .vig-time { font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+  .vig-time::before { content:''; width:5px; height:5px; border-radius: 50%; display:inline-block; }
+  .vig h3 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .vig p  { font-size: 12px; color: rgba(255,255,255,.48); line-height: 1.6; }
+
+  .co { padding: 14px 18px; border-radius: 11px; font-size: 13px; line-height: 1.6; border: 1px solid; }
+  .co.gold { background: rgba(201,168,76,.07); border-color: rgba(201,168,76,.2); color: rgba(255,255,255,.7); }
+  .co.te   { background: rgba(62,207,178,.06); border-color: rgba(62,207,178,.2); color: rgba(255,255,255,.7); }
+  .co.lv   { background: rgba(179,157,255,.06); border-color: rgba(179,157,255,.2); color: rgba(255,255,255,.7); }
+  .co.re   { background: rgba(255,59,48,.06); border-color: rgba(255,59,48,.18); color: rgba(255,255,255,.7); }
+  .co.or   { background: rgba(255,159,10,.06); border-color: rgba(255,159,10,.18); color: rgba(255,255,255,.7); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { padding: 9px 14px; text-align: left; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.3); border-bottom: 1px solid rgba(255,255,255,.08); }
+  td { padding: 11px 14px; color: rgba(255,255,255,.7); border-bottom: 1px solid rgba(255,255,255,.05); vertical-align: middle; line-height:1.4; }
+  tr:last-child td { border-bottom: none; }
+  .ok  { color: var(--green); font-weight: 700; }
+  .warn { color: var(--orange); font-weight: 600; }
+  .bad { color: var(--red); font-weight: 600; }
+
+  .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 100px; font-size: 11px; font-weight: 700; }
+  .pill.gold  { background: rgba(201,168,76,.12); color: var(--gold2); }
+  .pill.teal  { background: rgba(62,207,178,.1); color: var(--teal); }
+  .pill.lav   { background: rgba(179,157,255,.1); color: var(--lav); }
+  .pill.wh    { background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+  .pill.grn   { background: rgba(52,199,89,.1); color: var(--green); }
+  .pill.red   { background: rgba(255,59,48,.1); color: var(--red); }
+
+  .pb-bg { width: 100%; height: 5px; border-radius: 2px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 4px; }
+  .pb    { height: 100%; border-radius: 2px; }
+
+  /* Gap pill for context window comparison */
+  .ctx-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .ctx-name { font-size:12px; font-weight:600; min-width:120px; color:rgba(255,255,255,.7); }
+  .ctx-bar-bg { flex:1; height:8px; background:rgba(255,255,255,.06); border-radius:4px; overflow:hidden; }
+  .ctx-bar { height:100%; border-radius:4px; }
+  .ctx-val { font-size:11px; font-weight:700; min-width:52px; text-align:right; font-variant-numeric:tabular-nums; }
+
+  .tl { position: relative; padding-left: 24px; }
+  .tl::before { content:''; position:absolute; left:7px; top:8px; bottom:8px; width:2px; background:rgba(201,168,76,.15); }
+  .ti { position: relative; margin-bottom: 20px; }
+  .ti::before { content:''; position:absolute; left:-19px; top:5px; width:8px; height:8px; border-radius:50%; border:2px solid var(--gold); }
+  .ti.on::before { background: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.15); }
+  .ti h4 { font-size: 13.5px; font-weight: 700; color: #fff; }
+  .ti .yr { font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+  .ti p  { font-size: 11.5px; color: rgba(255,255,255,.4); margin-top: 2px; line-height: 1.55; }
+
+  /* Capability feature row */
+  .feat { display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+  .feat:last-child { border-bottom:none; }
+  .feat-ico { width:34px; height:34px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .feat-body h4 { font-size:14px; font-weight:600; color:#fff; margin-bottom:3px; }
+  .feat-body p  { font-size:12px; line-height:1.6; color:rgba(255,255,255,.45); }
+
+  /* Limitation block */
+  .lim { border-radius:13px; padding:16px 18px; border:1px solid; margin-bottom:10px; }
+  .lim-tag { font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:6px; }
+  .lim h4 { font-size:14px; font-weight:700; color:#fff; margin-bottom:5px; }
+  .lim p  { font-size:12px; color:rgba(255,255,255,.48); line-height:1.6; }
+
+  /* Stat */
+  .stat-n { font-size:44px; font-weight:700; line-height:1; letter-spacing:-.02em; }
+  .stat-l { font-size:12px; color:rgba(255,255,255,.38); margin-top:4px; line-height:1.4; max-width:140px; }
+
+  #nav {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 11px;
+    background: rgba(12,11,10,.92); backdrop-filter: blur(24px);
+    border: 1px solid rgba(201,168,76,.16); border-radius: 100px; padding: 8px 17px;
+    z-index: 999;
+  }
+  #nav button { background: none; border: none; color: rgba(255,255,255,.5); font-size: 15px; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: color .2s, background .2s; }
+  #nav button:hover { color: var(--gold2); background: rgba(201,168,76,.08); }
+  #nav button:disabled { color: rgba(255,255,255,.15); cursor: not-allowed; }
+  #ctr { font-size: 10px; font-weight: 600; color: rgba(255,255,255,.28); min-width: 42px; text-align: center; letter-spacing: .05em; }
+  #dots { display: flex; gap: 4px; align-items: center; }
+  .dot { width: 4px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.17); transition: background .3s, width .3s; cursor: pointer; }
+  .dot.active { width: 13px; background: var(--gold); }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ══ 01 TITLE ══════════════════════════════════════════════════════════════ -->
+<div class="slide bg-hero active">
+  <div class="inner center" style="max-width:820px;">
+    <div style="font-size:9px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:rgba(201,168,76,.5);margin-bottom:26px;">A Vision Backed by Working Code</div>
+    <div class="headline lg" style="line-height:1.03;">
+      The Bank That<br><span style="color:var(--gold2);">Already Knows.</span>
+    </div>
+    <p class="sub" style="margin:22px auto 0;font-size:19px;max-width:580px;">
+      How Edge AI — running privately on the customer's device — transforms a financial institution from transaction processor to life partner.
+    </p>
+    <div style="margin-top:38px;display:flex;justify-content:center;gap:9px;flex-wrap:wrap;">
+      <span class="pill gold">Apple Intelligence</span>
+      <span class="pill wh">On-Device AI</span>
+      <span class="pill wh">Foundation Models</span>
+      <span class="pill wh">LoRA Adapters</span>
+      <span class="pill wh">Financial Services</span>
+    </div>
+    <div style="margin-top:20px;font-size:10px;color:rgba(255,255,255,.2);letter-spacing:.07em;">Built and tested · May 2026</div>
+  </div>
+</div>
+
+<!-- ══ 02 THE GAP ══════════════════════════════════════════════════════════════ -->
+<div class="slide bg-night">
+  <div class="inner">
+    <div class="chapter-badge">Chapter I — The Opportunity</div>
+    <h2 class="headline sm">Banking is reactive.<br><span style="color:var(--gold2);">Life is not.</span></h2>
+    <div class="rule"></div>
+    <div class="two">
+      <div>
+        <p class="body-txt" style="font-size:16px;margin-bottom:24px;">For decades, financial intelligence has lived inside the institution — locked behind servers and quarterly reviews. The customer interacts with a rear-view mirror: past statements, lagging credit scores, products suggested by demographic segments.</p>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px;">
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;">
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:12.5px;color:rgba(255,255,255,.3);font-style:italic;text-align:right;">You discover overdraft after the fact</div>
+            <div style="color:var(--gold);font-size:14px;text-align:center;">→</div>
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);font-size:12.5px;font-weight:600;color:#fff;">Bank predicts it 3 days out</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;">
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:12.5px;color:rgba(255,255,255,.3);font-style:italic;text-align:right;">Tax optimized in April, once a year</div>
+            <div style="color:var(--gold);font-size:14px;text-align:center;">→</div>
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);font-size:12.5px;font-weight:600;color:#fff;">Optimized continuously, all year</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;">
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:12.5px;color:rgba(255,255,255,.3);font-style:italic;text-align:right;">Annual advisor meeting</div>
+            <div style="color:var(--gold);font-size:14px;text-align:center;">→</div>
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);font-size:12.5px;font-weight:600;color:#fff;">Advisor always present, on-device</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;">
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:12.5px;color:rgba(255,255,255,.3);font-style:italic;text-align:right;">Generic market summary email</div>
+            <div style="color:var(--gold);font-size:14px;text-align:center;">→</div>
+            <div style="padding:10px 14px;border-radius:9px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);font-size:12.5px;font-weight:600;color:#fff;">3 insights specific to your holdings</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="co gold" style="font-size:15px;line-height:1.72;">
+          <strong style="color:var(--gold2);">The shift:</strong> Move the intelligence from the institution's servers to the customer's device. Private, instant, and available even offline. The model runs where the data already lives.
+        </div>
+        <div style="display:flex;gap:18px;padding:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;">
+          <div style="text-align:center;">
+            <div class="stat-n" style="color:var(--gold2);">$6T</div>
+            <div class="stat-l">household wealth held by people who've never spoken to a financial advisor</div>
+          </div>
+          <div style="width:1px;background:rgba(255,255,255,.07);flex-shrink:0;"></div>
+          <div style="text-align:center;">
+            <div class="stat-n" style="color:var(--teal);">78%</div>
+            <div class="stat-l">of consumers want proactive financial guidance — not reactive statements</div>
+          </div>
+        </div>
+        <div class="arch" style="border-color:var(--gold);"><h4>Why now?</h4><p>Apple's Foundation Models framework launched with macOS 26 — the first time the on-device ~3B parameter model powering Apple Intelligence is exposed to app developers. We built three working financial features on it.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 03 WHAT APPLE INTELLIGENCE MAKES POSSIBLE ════════════════════════════ -->
+<div class="slide bg-dark">
+  <div class="inner">
+    <div class="eyebrow">Apple Foundation Models</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">Four new capabilities<br><span style="color:var(--teal);">available to apps today.</span></h2>
+    <div class="rule te"></div>
+    <div class="two" style="gap:44px;">
+      <div>
+        <p class="body-txt" style="margin-bottom:20px;">With macOS 26 and iOS 26, Apple exposed a developer API over the same on-device model that powers Siri and Writing Tools. No cloud API key. No data egress. No network dependency. We built three working financial features on it — all running on Apple Silicon, fully private.</p>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div class="feat">
+            <div class="feat-ico" style="background:rgba(62,207,178,.1);">&#127993;</div>
+            <div class="feat-body"><h4>Structured Output</h4><p>Declare a Swift data type and the model fills it directly. Type-safe, constrained output — enum values, bounded numbers, nested objects. The model produces a valid financial report, not free text you have to parse.</p></div>
+          </div>
+          <div class="feat">
+            <div class="feat-ico" style="background:rgba(179,157,255,.1);">&#128296;</div>
+            <div class="feat-body"><h4>Tool Calling</h4><p>The model invokes app functions mid-generation to fetch live data — portfolio holdings, SEC filings, market prices — then continues reasoning with the result. One generation loop, grounded in real data.</p></div>
+          </div>
+          <div class="feat">
+            <div class="feat-ico" style="background:rgba(201,168,76,.1);">&#9889;</div>
+            <div class="feat-body"><h4>Streaming Generation</h4><p>The UI updates in real time as the model generates — holding-by-holding, risk-factor-by-risk-factor. Not a spinner, then a wall of text. The experience feels live.</p></div>
+          </div>
+          <div class="feat" style="border-bottom:none;">
+            <div class="feat-ico" style="background:rgba(127,191,143,.1);">&#127919;</div>
+            <div class="feat-body"><h4>Custom Domain Adapters</h4><p>LoRA fine-tuning on top of the frozen base model — 66.6M trainable parameters. Adapters ship as .fmadapter bundles (~127–159 MB) loaded at runtime, separate from the app binary. This is what makes a generic model financial-grade.</p></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:26px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:18px;">What on-device means in practice</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:4px;"></div>
+              <div><div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;">Your data never leaves the device</div><div style="font-size:12px;color:rgba(255,255,255,.4);line-height:1.55;">Portfolio holdings, spending patterns, life events — processed locally. No API call transmits sensitive financial data to a third party.</div></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:4px;"></div>
+              <div><div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;">Works offline</div><div style="font-size:12px;color:rgba(255,255,255,.4);line-height:1.55;">Inference runs on the Neural Engine regardless of network state. Portfolio analysis at 35,000 feet. Risk scoring in a hospital basement.</div></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:4px;"></div>
+              <div><div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;">Zero marginal cost per query</div><div style="font-size:12px;color:rgba(255,255,255,.4);line-height:1.55;">Once the adapter is trained, serving 10 million customers costs the same as serving 10. No cloud API bill scales with usage.</div></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:4px;"></div>
+              <div><div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;">Same model as Siri and Writing Tools</div><div style="font-size:12px;color:rgba(255,255,255,.4);line-height:1.55;">Developer code shares the model already on every supported Apple device. No separate download, no extra storage, no install step.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="co gold" style="margin-top:12px;font-size:12.5px;">Built on the same chip that powers all Apple Intelligence features. M1+ Mac, A17 Pro+ iPhone. Already in hundreds of millions of customer pockets.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 04 THREE FEATURES WE BUILT ════════════════════════════════════════════ -->
+<div class="slide bg-night">
+  <div class="inner">
+    <div class="chapter-badge">Chapter II — What We Built</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">Three financial intelligence<br><span style="color:var(--gold2);">features. Running today.</span></h2>
+    <div class="rule"></div>
+    <p class="body-txt" style="max-width:700px;margin-bottom:28px;">Each feature exercises a different capability of the on-device model, and each directly maps to a financial experience customers don't have today.</p>
+    <div class="three">
+      <div style="border-radius:18px;padding:24px;background:rgba(74,158,255,.06);border:1.5px solid rgba(74,158,255,.2);">
+        <div style="font-size:22px;margin-bottom:12px;">&#128200;</div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;">Tool Calling + Streaming</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;line-height:1.3;">Portfolio Drift Detection</div>
+        <div style="font-size:12.5px;color:rgba(255,255,255,.48);line-height:1.65;margin-bottom:14px;">Model fetches live holdings mid-generation, classifies each position against its target allocation using a trained ±1% boundary rule, and streams a typed drift and rebalancing report — position by position, in real time.</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--green);">&#10003; &nbsp;3 adapters trained and deployed</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.35);">12-holding portfolio · full rebalancing plan</div>
+        </div>
+        <div style="padding:8px;background:rgba(74,158,255,.08);border-radius:8px;font-size:11px;color:var(--blue);font-weight:600;">Enables → Silent Portfolio Guardian</div>
+      </div>
+      <div style="border-radius:18px;padding:24px;background:rgba(255,159,10,.06);border:1.5px solid rgba(255,159,10,.2);">
+        <div style="font-size:22px;margin-bottom:12px;">&#128240;</div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:8px;">NLP from Real Documents</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;line-height:1.3;">Earnings Signal Extraction</div>
+        <div style="font-size:12.5px;color:rgba(255,255,255,.48);line-height:1.65;margin-bottom:14px;">Fetches live SEC EDGAR 8-K filings — real unstructured HTML — and extracts structured financial signals: figures with beat/miss verdict, guidance direction, and overall sentiment classification.</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--orange);">200 train + 20 eval · 40+ tickers</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.35);">Real earnings language · live SEC API</div>
+        </div>
+        <div style="padding:8px;background:rgba(255,159,10,.08);border-radius:8px;font-size:11px;color:var(--orange);font-weight:600;">Enables → Morning Brief, Market Signals</div>
+      </div>
+      <div style="border-radius:18px;padding:24px;background:rgba(255,59,48,.06);border:1.5px solid rgba(255,59,48,.2);">
+        <div style="font-size:22px;margin-bottom:12px;">&#9888;</div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:8px;">Multi-Factor Scoring</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;line-height:1.3;">Risk Assessment Scoring</div>
+        <div style="font-size:12.5px;color:rgba(255,255,255,.48);line-height:1.65;margin-bottom:14px;">Assesses six independent risk dimensions simultaneously — concentration, volatility, liquidity, sector, geographic, drawdown — producing calibrated 1–10 scores with prioritized mitigation actions.</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--red);">200 train + 20 eval · score-level validated</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.35);">1–3 low · 4–5 moderate · 6–7 high · 8–10 critical</div>
+        </div>
+        <div style="padding:8px;background:rgba(255,59,48,.08);border-radius:8px;font-size:11px;color:var(--red);font-weight:600;">Enables → Continuous Risk Monitor</div>
+      </div>
+    </div>
+    <div class="co gold" style="margin-top:18px;font-size:13px;">All three run entirely on-device using Apple's Foundation Models framework. No cloud API. No data transmitted. A production-ready Swift package targeting macOS 26 and iOS 26 — running on hardware already in customers' hands.</div>
+  </div>
+</div>
+
+<!-- ══ 05 SCENE: MORNING BRIEF ════════════════════════════════════════════════ -->
+<div class="slide bg-dusk">
+  <div class="inner">
+    <div class="scene-n">Scene 1</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">7:02 AM. Before you<br><span style="color:var(--lav);">open the app.</span></h2>
+    <div class="rule lv"></div>
+    <div class="two" style="gap:44px;">
+      <div>
+        <p class="body-txt" style="font-size:15px;margin-bottom:18px;">Overnight, earnings were released for three companies you hold. The on-device model fetched the 8-K filings from SEC EDGAR, extracted the financial signals, and ranked what matters to <em>your specific portfolio</em>. When you unlock your phone, it's already there — three sentences, written for you.</p>
+        <div class="notif">
+          <div class="notif-ico">&#128202;</div>
+          <div class="notif-t"><h4>GE — Bullish &#8679;</h4><p>Revenue beat +1.5%, EPS beat +4.0% ($1.29 vs $1.24 consensus). Guidance raised. Your 2.3% GE position benefits directly.</p></div>
+        </div>
+        <div class="notif">
+          <div class="notif-ico">&#128200;</div>
+          <div class="notif-t"><h4>NVDA up 4.1% pre-market</h4><p>Tech allocation now 3.8% above your target. Rebalancing window opening — SPY and BND are underweight to absorb proceeds.</p></div>
+        </div>
+        <div class="notif">
+          <div class="notif-ico">&#127968;</div>
+          <div class="notif-t"><h4>Mortgage rate drop — you qualify</h4><p>30-yr fixed at 5.8% vs your current 7.2%. On-device model calculated your specific scenario: saves ~$340/month.</p></div>
+        </div>
+        <div class="co lv" style="margin-top:12px;font-size:12.5px;">The base model classifies this GE report as "mixed." Our trained adapter reads raised guidance + beats across all metrics as <strong style="color:var(--lav);">"bullish"</strong> — because training data taught it to recognize exactly this pattern.</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:14px;">Earnings Signal output — GE 8-K, extracted live</div>
+        <div style="background:#0A0E14;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px 20px;margin-bottom:14px;">
+          <div style="display:flex;flex-direction:column;gap:11px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);min-width:80px;">Ticker</div>
+              <div style="font-size:14px;font-weight:700;color:#fff;">GE — General Electric</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);min-width:80px;">Revenue</div>
+              <div><div style="font-size:13px;color:#fff;">$19.9B reported</div><div style="font-size:11px;color:var(--green);margin-top:1px;">beat · +1.5% vs consensus</div></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);min-width:80px;">EPS</div>
+              <div><div style="font-size:13px;color:#fff;">$1.29 diluted</div><div style="font-size:11px;color:var(--green);margin-top:1px;">beat · consensus was $1.24</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);min-width:80px;">Guidance</div>
+              <div style="padding:3px 10px;border-radius:100px;background:rgba(52,199,89,.12);font-size:12px;font-weight:700;color:var(--green);">Raised &#8679;</div>
+            </div>
+            <div style="height:1px;background:rgba(255,255,255,.07);"></div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);min-width:80px;">Sentiment</div>
+              <div style="padding:5px 14px;border-radius:100px;background:rgba(52,199,89,.15);border:1px solid rgba(52,199,89,.3);font-size:13px;font-weight:700;color:var(--green);">&#9679; &nbsp;Bullish</div>
+            </div>
+          </div>
+        </div>
+        <div class="arch" style="border-color:var(--lav);"><h4>Why the adapter makes the difference</h4><p>43 other companies reported last night. The model filtered them out because you don't hold them. The three that surfaced were ranked by relevance to your specific portfolio — not by market cap or general sentiment.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 06 SCENE: PORTFOLIO GUARDIAN ══════════════════════════════════════════ -->
+<div class="slide bg-slate">
+  <div class="inner">
+    <div class="scene-n">Scene 2</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">Your portfolio is drifting.<br><span style="color:var(--blue);">The model already knows.</span></h2>
+    <div class="rule" style="background:var(--blue);"></div>
+    <div class="two" style="gap:44px;">
+      <div>
+        <p class="body-txt" style="font-size:15px;margin-bottom:18px;">The Portfolio Drift feature fetches live holdings, classifies each position against its target allocation using the ±1% boundary rule, and streams a typed drift report — position by position. The hard problem isn't detecting obvious drift. It's correctly handling the boundary.</p>
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;margin-bottom:14px;">
+          <table>
+            <thead><tr><th>Holding</th><th>Current</th><th>Target</th><th>Drift</th><th style="color:var(--gold2);">Classification</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AAPL</strong></td><td>14.2%</td><td>10.0%</td><td style="color:var(--red);">+4.2%</td><td class="ok">over-allocated ✓</td></tr>
+              <tr><td><strong>MSFT</strong></td><td>9.1%</td><td>10.0%</td><td style="color:rgba(255,255,255,.4);">−0.9%</td><td class="ok">on-target ✓</td></tr>
+              <tr><td><strong>SPY</strong></td><td>8.2%</td><td>12.0%</td><td style="color:var(--orange);">−3.8%</td><td class="ok">under-allocated ✓</td></tr>
+              <tr><td><strong>BND</strong></td><td>7.1%</td><td>10.0%</td><td style="color:var(--orange);">−2.9%</td><td class="ok">under-allocated ✓</td></tr>
+              <tr><td><strong>GOOGL</strong></td><td>5.3%</td><td>6.0%</td><td style="color:rgba(255,255,255,.4);">−0.7%</td><td class="ok">on-target ✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="co te" style="font-size:12.5px;"><strong style="color:var(--teal);">The critical detail:</strong> MSFT at −0.9% and GOOGL at −0.7% must classify as <em>on-target</em> — not under-allocated. The base model fails this boundary. Our adapter, trained on labeled boundary examples, handles it correctly. Getting this wrong triggers unnecessary trades and tax events.</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:14px;">Rebalancing plan — streamed as generated</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,59,48,.07);border:1px solid rgba(255,59,48,.18);border-radius:10px;">
+            <div style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;background:rgba(255,59,48,.15);color:var(--red);white-space:nowrap;">SELL</div>
+            <div style="font-size:13px;font-weight:600;color:#fff;min-width:44px;">AAPL</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.5);">Trim 4.2%. If taxable, check for long-term capital gains treatment before selling.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(52,199,89,.07);border:1px solid rgba(52,199,89,.18);border-radius:10px;">
+            <div style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;background:rgba(52,199,89,.15);color:var(--green);white-space:nowrap;">BUY</div>
+            <div style="font-size:13px;font-weight:600;color:#fff;min-width:44px;">SPY</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.5);">Add 3.8%. Use proceeds from AAPL trim to restore core index allocation.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(52,199,89,.07);border:1px solid rgba(52,199,89,.18);border-radius:10px;">
+            <div style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;background:rgba(52,199,89,.15);color:var(--green);white-space:nowrap;">BUY</div>
+            <div style="font-size:13px;font-weight:600;color:#fff;min-width:44px;">BND</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.5);">Increase 2.9%. Fixed income underweight increases overall portfolio volatility.</div>
+          </div>
+        </div>
+        <div class="arch" style="border-color:var(--blue);"><h4>Streaming makes the experience feel alive</h4><p>Each row appears as the model generates it — using streaming generation and partial objects. The UI shows holdings populating one by one. Not a 30-second spinner, then a wall of text.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 07 SCENE: RISK INTELLIGENCE ═══════════════════════════════════════════ -->
+<div class="slide bg-night">
+  <div class="inner">
+    <div class="scene-n">Scene 3</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">Six risk dimensions.<br><span style="color:var(--coral);">One clear picture.</span></h2>
+    <div class="rule re"></div>
+    <div class="two" style="gap:44px;">
+      <div>
+        <p class="body-txt" style="font-size:15px;margin-bottom:18px;">Risk scoring is the hardest on-device financial task: six independent dimensions assessed simultaneously, each requiring a calibrated 1–10 score. The model must reason through each factor before scoring — ensuring the number reflects the analysis, not just a guess.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="min-width:140px;font-size:12px;color:rgba(255,255,255,.55);">Concentration Risk</div>
+            <div class="pb-bg" style="flex:1;"><div class="pb" style="width:75%;background:var(--red);"></div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--red);min-width:22px;">7.5</div>
+            <div style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(255,59,48,.12);color:var(--red);font-weight:700;min-width:50px;text-align:center;">High</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="min-width:140px;font-size:12px;color:rgba(255,255,255,.55);">Volatility Risk</div>
+            <div class="pb-bg" style="flex:1;"><div class="pb" style="width:60%;background:var(--orange);"></div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--orange);min-width:22px;">6.1</div>
+            <div style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(255,159,10,.12);color:var(--orange);font-weight:700;min-width:50px;text-align:center;">High</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="min-width:140px;font-size:12px;color:rgba(255,255,255,.55);">Liquidity Risk</div>
+            <div class="pb-bg" style="flex:1;"><div class="pb" style="width:32%;background:var(--green);"></div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--green);min-width:22px;">3.2</div>
+            <div style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(52,199,89,.12);color:var(--green);font-weight:700;min-width:50px;text-align:center;">Low</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="min-width:140px;font-size:12px;color:rgba(255,255,255,.55);">Sector Risk</div>
+            <div class="pb-bg" style="flex:1;"><div class="pb" style="width:68%;background:var(--orange);"></div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--orange);min-width:22px;">6.8</div>
+            <div style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(255,159,10,.12);color:var(--orange);font-weight:700;min-width:50px;text-align:center;">High</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="min-width:140px;font-size:12px;color:rgba(255,255,255,.55);">Geographic Risk</div>
+            <div class="pb-bg" style="flex:1;"><div class="pb" style="width:42%;background:var(--orange);"></div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--orange);min-width:22px;">4.2</div>
+            <div style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(255,159,10,.12);color:var(--orange);font-weight:700;min-width:50px;text-align:center;">Moderate</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="min-width:140px;font-size:12px;color:rgba(255,255,255,.55);">Drawdown Risk</div>
+            <div class="pb-bg" style="flex:1;"><div class="pb" style="width:55%;background:var(--orange);"></div></div>
+            <div style="font-size:13px;font-weight:700;color:var(--orange);min-width:22px;">5.5</div>
+            <div style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(255,159,10,.12);color:var(--orange);font-weight:700;min-width:50px;text-align:center;">Moderate</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="padding:18px;background:rgba(255,107,107,.07);border:1.5px solid rgba(255,107,107,.2);border-radius:14px;margin-bottom:14px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin-bottom:8px;">Overall Risk Score</div>
+          <div style="font-size:54px;font-weight:700;color:var(--coral);line-height:1;">5.6<span style="font-size:18px;color:rgba(255,107,107,.4);font-weight:400;"> / 10</span></div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45);margin-top:5px;">Moderate — heavy tech/growth concentration is the dominant risk factor.</div>
+        </div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:10px;">Prioritized mitigation actions</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <div style="padding:10px 13px;background:rgba(255,59,48,.07);border:1px solid rgba(255,59,48,.15);border-radius:9px;font-size:12px;color:rgba(255,255,255,.65);line-height:1.55;"><span style="color:var(--red);font-weight:700;">Immediate · </span>Reduce AAPL + NVDA combined from 26% to 18%. Two correlated names amplify downside in a tech selloff.</div>
+          <div style="padding:10px 13px;background:rgba(255,159,10,.07);border:1px solid rgba(255,159,10,.15);border-radius:9px;font-size:12px;color:rgba(255,255,255,.65);line-height:1.55;"><span style="color:var(--orange);font-weight:700;">Short-term · </span>Increase BND to 10% target. Fixed income underweight leaves portfolio exposed in a rate-spike scenario.</div>
+          <div style="padding:10px 13px;background:rgba(52,199,89,.06);border:1px solid rgba(52,199,89,.12);border-radius:9px;font-size:12px;color:rgba(255,255,255,.65);line-height:1.55;"><span style="color:var(--green);font-weight:700;">Long-term · </span>Add international via VWO (5% target). Current geographic exposure is 97% domestic.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 08 APPLE'S HONEST GAPS ═════════════════════════════════════════════════ -->
+<div class="slide bg-crimson">
+  <div class="inner">
+    <div class="chapter-badge" style="background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.25);color:var(--coral);">Chapter III — Honest Assessment</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">What we hit building on it.<br><span style="color:var(--coral);">Apple's real limitations.</span></h2>
+    <div class="rule re"></div>
+    <div class="two" style="gap:44px;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="lim" style="border-color:rgba(255,107,107,.25);background:rgba(255,107,107,.06);">
+          <div class="lim-tag" style="color:var(--coral);">Context Window</div>
+          <h4>4,096 tokens — fixed, with no workaround</h4>
+          <p>An earnings call transcript is ~15,000 tokens. A 10-K filing is 40,000+. Apple's limit is 4,096 — shared between input and output — requiring chunking pipelines that introduce information loss. By contrast, Llama 4 supports a <strong style="color:rgba(255,255,255,.75);">10 million token</strong> context window. Phi-4 supports 16K. Even Mistral's 7B handles 32K. Apple's 4K is the single biggest architectural constraint we ran into.</p>
+        </div>
+        <div class="lim" style="border-color:rgba(255,159,10,.25);background:rgba(255,159,10,.06);">
+          <div class="lim-tag" style="color:var(--orange);">Guardrail False Positives</div>
+          <h4>Financial language triggers content filters</h4>
+          <p>Words like "risk," "loss," "volatility," "drawdown," and "sell" — standard financial vocabulary — can trigger Apple's system-level content guardrails. Open models have no such restrictions. We had to rephrase prompts and train adapters specifically to work around this. In production, it requires active testing per feature.</p>
+        </div>
+        <div class="lim" style="border-color:rgba(201,168,76,.25);background:rgba(201,168,76,.06);">
+          <div class="lim-tag" style="color:var(--gold2);">Hardware Gating</div>
+          <h4>M1+ Mac or A17 Pro+ iPhone only</h4>
+          <p>Apple Intelligence requires recent Apple Silicon — excluding Intel Macs, older iPhones, and all Android devices. Open models like Llama 3.3 8B run on any Mac with 16GB RAM, including Intel. Qualcomm's Snapdragon 8 Elite Gen 5 brings comparable on-device AI to the Android world. Apple's approach narrows the addressable user base to the last 3–4 hardware generations.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="lim" style="border-color:rgba(179,157,255,.25);background:rgba(179,157,255,.06);">
+          <div class="lim-tag" style="color:var(--lav);">No Model Visibility</div>
+          <h4>Apple controls the model entirely</h4>
+          <p>Developers cannot inspect weights, audit decision logic, or control model updates. When Apple ships a new OS, the underlying model changes — and adapters trained on the previous version may behave differently. There is no version pinning. No rollback. No explainability layer. For a financial institution, this is a significant auditability gap.</p>
+        </div>
+        <div class="lim" style="border-color:rgba(255,59,48,.25);background:rgba(255,59,48,.06);">
+          <div class="lim-tag" style="color:var(--red);">Model Quality vs. the Open Field</div>
+          <h4>~3B parameters is genuinely weaker than alternatives</h4>
+          <p>Apple's ~3B model is purpose-built for Apple Intelligence features — Siri, Writing Tools, system summaries. For domain-specific financial reasoning, open models at comparable sizes outperform it. Microsoft's Phi-4-mini (3.8B) scores significantly higher on reasoning benchmarks. Google's Gemma 4 activates ~4B parameters yet runs at 85 tokens/sec on consumer hardware. Llama 3.3 (8B) runs locally on a 16GB Mac and handles tasks Apple's model can't — including financial analysis that requires multi-step inference chains.</p>
+        </div>
+        <div class="co or" style="font-size:12.5px;">
+          <strong style="color:var(--gold2);">The honest position:</strong> Apple's framework has the cleanest developer API, the deepest OS integration, and the best structured output system. But the model itself, the context window, and the guardrails are real constraints — and the open-source field is catching up fast on integration and tooling.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 09 LOCAL MODEL LANDSCAPE ═══════════════════════════════════════════════ -->
+<div class="slide bg-void">
+  <div class="inner">
+    <div class="eyebrow">The Competitive Field</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">Open local models are<br><span style="color:var(--teal);">a serious alternative.</span></h2>
+    <div class="rule te"></div>
+    <div class="two" style="gap:44px;">
+      <div>
+        <p class="body-txt" style="font-size:14px;margin-bottom:18px;">Via tools like Ollama and LM Studio, financial institutions can run open-weight models directly on Apple Silicon today — with no hardware beyond what staff already have. These aren't experimental: they're production-grade models running at 30–85 tokens/sec on a MacBook Pro.</p>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:12px;">Context window — the gap is real</div>
+        <div style="margin-bottom:18px;">
+          <div class="ctx-row">
+            <div class="ctx-name" style="color:rgba(255,255,255,.35);">Apple Foundation Models</div>
+            <div class="ctx-bar-bg"><div class="ctx-bar" style="width:0.04%;background:var(--coral);min-width:3px;"></div></div>
+            <div class="ctx-val" style="color:var(--coral);">4K</div>
+          </div>
+          <div class="ctx-row">
+            <div class="ctx-name">Phi-4-mini (3.8B)</div>
+            <div class="ctx-bar-bg"><div class="ctx-bar" style="width:0.16%;background:var(--lav);min-width:8px;"></div></div>
+            <div class="ctx-val" style="color:var(--lav);">16K</div>
+          </div>
+          <div class="ctx-row">
+            <div class="ctx-name">Mistral Small 3 (7B)</div>
+            <div class="ctx-bar-bg"><div class="ctx-bar" style="width:0.32%;background:var(--blue);min-width:16px;"></div></div>
+            <div class="ctx-val" style="color:var(--blue);">32K</div>
+          </div>
+          <div class="ctx-row">
+            <div class="ctx-name">Llama 3.3 (8B)</div>
+            <div class="ctx-bar-bg"><div class="ctx-bar" style="width:1.3%;background:var(--teal);min-width:60px;"></div></div>
+            <div class="ctx-val" style="color:var(--teal);">128K</div>
+          </div>
+          <div class="ctx-row">
+            <div class="ctx-name">Llama 4 Scout</div>
+            <div class="ctx-bar-bg"><div class="ctx-bar" style="width:100%;background:var(--green);"></div></div>
+            <div class="ctx-val" style="color:var(--green);">10M</div>
+          </div>
+        </div>
+        <div class="co te" style="font-size:12.5px;">Llama 4's 10M context window means a full year of transaction history, multiple earnings transcripts, and a complete portfolio history fits in a single prompt — with no chunking required.</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:12px;">Open vs. Apple — capability comparison</div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;margin-bottom:14px;">
+          <table>
+            <thead><tr><th>Capability</th><th style="text-align:center;color:rgba(74,158,255,.7);">Apple</th><th style="text-align:center;color:rgba(62,207,178,.7);">Open Models</th></tr></thead>
+            <tbody>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">Context window</td><td style="text-align:center;" class="bad">4K tokens</td><td style="text-align:center;" class="ok">16K–10M tokens</td></tr>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">Structured output API</td><td style="text-align:center;" class="ok">@Generable (best-in-class)</td><td style="text-align:center;" class="warn">JSON mode (varies)</td></tr>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">Content guardrails</td><td style="text-align:center;" class="bad">Heavy, financial FP</td><td style="text-align:center;" class="ok">None / configurable</td></tr>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">Model visibility</td><td style="text-align:center;" class="bad">Black box</td><td style="text-align:center;" class="ok">Full weight access</td></tr>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">Fine-tuning toolkit</td><td style="text-align:center;" class="ok">Adapter Toolkit (easy)</td><td style="text-align:center;" class="ok">Ollama / MLX / HF</td></tr>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">Hardware requirement</td><td style="text-align:center;" class="bad">M1+ / A17 Pro+ only</td><td style="text-align:center;" class="ok">Any 16GB Mac</td></tr>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">OS integration depth</td><td style="text-align:center;" class="ok">Deep (Siri, system)</td><td style="text-align:center;" class="bad">None</td></tr>
+              <tr><td style="color:rgba(255,255,255,.5);font-size:12px;">Reasoning quality</td><td style="text-align:center;" class="warn">~3B, constrained</td><td style="text-align:center;" class="ok">8B–109B options</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="co gold" style="font-size:12.5px;"><strong style="color:var(--gold2);">The real answer is hybrid:</strong> Apple for consumer-facing features where OS integration and privacy UX matter. Open models (Llama 3.3, Phi-4) for internal analyst tooling, document processing, and tasks that demand longer context or stronger reasoning.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 10 NEW EXPERIENCES UNLOCKED ═══════════════════════════════════════════ -->
+<div class="slide bg-night">
+  <div class="inner">
+    <div class="chapter-badge">Chapter IV — New Experiences</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">What these capabilities unlock<br><span style="color:var(--gold2);">for a financial institution.</span></h2>
+    <div class="rule"></div>
+    <p class="body-txt" style="max-width:720px;margin-bottom:24px;font-size:14px;">The three POC features are primitives. Combine them with life context and on-device privacy and you get experiences that didn't exist before — each labeled with which technical foundation it builds on.</p>
+    <div class="three">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:12px;">Built on: Earnings Signal</div>
+        <div class="vig" style="border-color:rgba(62,207,178,.22);background:rgba(62,207,178,.05);margin-bottom:10px;">
+          <div class="vig-time" style="color:var(--teal);"><span style="background:var(--teal);"></span>Morning Brief</div>
+          <h3>Your market, personalized</h3>
+          <p>Overnight earnings and market moves filtered and ranked against your specific holdings. 43 companies reported — you see the three that actually affect you.</p>
+        </div>
+        <div class="vig" style="border-color:rgba(62,207,178,.15);background:rgba(62,207,178,.03);">
+          <div class="vig-time" style="color:var(--teal);"><span style="background:var(--teal);"></span>Inheritance Concierge</div>
+          <h3>Large deposit → instant guidance</h3>
+          <p>$180K one-time inflow arrives. Model classifies it as non-recurring, queues three deployment scenarios — before the customer knows who to call.</p>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;">Built on: Portfolio Drift</div>
+        <div class="vig" style="border-color:rgba(74,158,255,.22);background:rgba(74,158,255,.05);margin-bottom:10px;">
+          <div class="vig-time" style="color:var(--blue);"><span style="background:var(--blue);"></span>Silent Guardian</div>
+          <h3>Rebalancing before you notice</h3>
+          <p>Drift detected, rebalancing proposed, tax implications flagged — before the customer logs in. The bank earns trust by doing the work quietly.</p>
+        </div>
+        <div class="vig" style="border-color:rgba(74,158,255,.15);background:rgba(74,158,255,.03);">
+          <div class="vig-time" style="color:var(--blue);"><span style="background:var(--blue);"></span>Point-of-Decision Coach</div>
+          <h3>At the car dealership</h3>
+          <p>$749/month puts your DTI at 38%. A 48-month term saves $6,100 in interest. Your home down-payment goal stays on track. Instant, on-device, private.</p>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin-bottom:12px;">Built on: Risk Assessment</div>
+        <div class="vig" style="border-color:rgba(255,107,107,.22);background:rgba(255,107,107,.05);margin-bottom:10px;">
+          <div class="vig-time" style="color:var(--coral);"><span style="background:var(--coral);"></span>Continuous Monitor</div>
+          <h3>Risk score as a living number</h3>
+          <p>Not a quarterly review — a number that updates as your portfolio changes, market conditions shift, and new information arrives.</p>
+        </div>
+        <div class="vig" style="border-color:rgba(255,107,107,.15);background:rgba(255,107,107,.03);">
+          <div class="vig-time" style="color:var(--coral);"><span style="background:var(--coral);"></span>Wealth for Everyone</div>
+          <h3>Private wealth management at $0</h3>
+          <p>A $17K/year advisor experience for every account holder. Portfolio analysis, earnings intelligence, risk scoring — zero marginal cost per customer once trained.</p>
+        </div>
+      </div>
+    </div>
+    <div class="co gold" style="margin-top:16px;font-size:13px;">All consumer-facing experiences use Apple on-device for privacy and OS integration. Document-heavy analysis (earnings transcripts, 10-Ks, multi-session history) routes to open models with longer context windows — a hybrid architecture that plays to each platform's strengths.</div>
+  </div>
+</div>
+
+<!-- ══ 11 THE ROADMAP ═════════════════════════════════════════════════════════ -->
+<div class="slide bg-void">
+  <div class="inner">
+    <div class="chapter-badge">Chapter V — The Path Forward</div>
+    <h2 class="headline sm" style="margin-bottom:6px;">From POC to platform.<br><span style="color:var(--teal);">The building blocks exist.</span></h2>
+    <div class="rule te"></div>
+    <div class="two" style="gap:52px;">
+      <div class="tl">
+        <div class="ti on">
+          <div class="yr">Now — 2026</div>
+          <h4>Adapter Pipeline + First Feature</h4>
+          <p>Three financial adapters trained and deployed (portfolio drift, earnings signals, risk scoring). First customer feature: the personalized Morning Brief — overnight intelligence waiting before the app opens. Apple on-device for UX. Open models for heavier document tasks.</p>
+        </div>
+        <div class="ti">
+          <div class="yr">2026 — Early Product</div>
+          <h4>Silent Portfolio Guardian</h4>
+          <p>Background drift monitoring as a service. Rebalancing proposed before the customer notices. Tax implications surfaced automatically. The first experience that makes customers say "how did it know?"</p>
+        </div>
+        <div class="ti">
+          <div class="yr">2027 — Ambient Presence</div>
+          <h4>Point-of-Decision Intelligence</h4>
+          <p>Real-time coaching at car purchases, lease reviews, large discretionary spend, mortgage refinancing. The bank becomes present at financial decisions it was never invited to before.</p>
+        </div>
+        <div class="ti">
+          <div class="yr">2027–2028 — Personalization</div>
+          <h4>Life Event Detection + Federated Learning</h4>
+          <p>On-device models detect life changes from behavioral patterns. Federated learning personalizes risk tolerance and advice style to observed behavior — no raw data ever transmitted.</p>
+        </div>
+        <div class="ti">
+          <div class="yr">2028–2030 — The Ambient Bank</div>
+          <h4>Wealth Management for Everyone</h4>
+          <p>Every account holder with the experience of a private wealth manager. As Apple's context window expands (anticipated: 8K–16K by 2027) and model quality improves, the constraints narrow. The institutions building domain adapter expertise now are positioned to move first.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="ct">The framework window is open</div>
+          <div class="cb">Apple's adapter toolkit is available today. The hardware is already in customers' hands. The Swift package is built and tested. This is not a 3-year infrastructure build — the foundation exists.</div>
+        </div>
+        <div class="card">
+          <div class="ct">Domain expertise is the moat</div>
+          <div class="cb">The base model is Apple's to maintain. The moat is training data quality, evaluation pipelines, and domain expertise. Good labeled financial training data is hard to replicate. The institution that builds it first has a structural advantage.</div>
+        </div>
+        <div class="card">
+          <div class="ct">The hybrid architecture is the answer</div>
+          <div class="cb">Apple on-device for consumer privacy and OS integration. Open models (Llama 3.3, Phi-4) for internal tooling, document analysis, and longer context tasks. The right model for the right job — not a single-platform bet.</div>
+        </div>
+        <div class="co gold" style="font-size:12.5px;">
+          <strong style="color:var(--gold2);">The teams building now</strong> — adapters, structured generation, eval pipelines, hybrid routing — are ahead of where public documentation currently reaches. That gap is the advantage.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 12 CLOSE ═══════════════════════════════════════════════════════════════ -->
+<div class="slide bg-hero">
+  <div class="inner center" style="max-width:800px;">
+    <div style="font-size:9px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:rgba(201,168,76,.45);margin-bottom:28px;">The Opportunity</div>
+    <div style="font-size:28px;font-weight:500;line-height:1.42;color:rgba(255,255,255,.88);max-width:680px;margin:0 auto 32px;">
+      <span style="color:var(--gold2);">"</span>Every financial institution has access to the same data. Only one will be first to make customers feel like it actually knows them.<span style="color:var(--gold2);">"</span>
+    </div>
+    <div style="width:32px;height:1px;background:var(--gold);opacity:.35;margin:0 auto 32px;"></div>
+    <div class="four" style="text-align:left;gap:16px;">
+      <div style="padding:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;">
+        <div style="color:var(--teal);font-size:18px;margin-bottom:8px;">&#129504;</div>
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;">The framework works</div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.4);line-height:1.55;">Structured output, streaming, tool calling, domain adapters — all functioning in a production Swift package on macOS 26 today.</div>
+      </div>
+      <div style="padding:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;">
+        <div style="color:var(--coral);font-size:18px;margin-bottom:8px;">&#128203;</div>
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;">Honest about the gaps</div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.4);line-height:1.55;">4K context, guardrails, hardware gating, no model visibility. The open-source field is competitive. The right architecture is hybrid.</div>
+      </div>
+      <div style="padding:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;">
+        <div style="color:var(--lav);font-size:18px;margin-bottom:8px;">&#127775;</div>
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;">Three features, six more waiting</div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.4);line-height:1.55;">Portfolio drift, earnings signals, risk scoring proved. Morning Brief, Life Events, Point-of-Decision, Tax Optimizer — all buildable on the same primitives.</div>
+      </div>
+      <div style="padding:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;">
+        <div style="color:var(--gold2);font-size:18px;margin-bottom:8px;">&#128274;</div>
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:5px;">Privacy is structural</div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.4);line-height:1.55;">For consumer financial features, on-device is the only architecture where privacy is guaranteed by physics — not policy. That trust can't be replicated by a cloud product.</div>
+      </div>
+    </div>
+    <div style="margin-top:44px;opacity:.2;font-size:10px;color:#fff;letter-spacing:.06em;">
+      The Intelligent Bank &nbsp;·&nbsp; Apple Foundation Models + Open AI &nbsp;·&nbsp; Financial Services Edge AI &nbsp;·&nbsp; May 2026
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<div id="nav">
+  <button id="bp" onclick="prev()" title="Previous">&#8592;</button>
+  <div id="dots"></div>
+  <span id="ctr">1 / 12</span>
+  <button id="bn" onclick="next()" title="Next">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const N = slides.length;
+  let cur = 0;
+
+  function buildDots() {
+    const c = document.getElementById('dots');
+    for (let i = 0; i < N; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.onclick = () => go(i);
+      c.appendChild(d);
+    }
+  }
+
+  function upd() {
+    document.getElementById('ctr').textContent = `${cur+1} / ${N}`;
+    document.getElementById('bp').disabled = cur === 0;
+    document.getElementById('bn').disabled = cur === N-1;
+    document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===cur));
+  }
+
+  function go(idx) {
+    if (idx === cur) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('exit');
+    const p = cur;
+    setTimeout(() => slides[p].classList.remove('exit'), 510);
+    cur = Math.max(0, Math.min(N-1, idx));
+    slides[cur].classList.add('active');
+    upd();
+  }
+
+  function next() { if (cur < N-1) go(cur+1); }
+  function prev() { if (cur > 0)  go(cur-1); }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+    if (['ArrowLeft','ArrowUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    if (e.key==='Home') go(0);
+    if (e.key==='End')  go(N-1);
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = tx - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 50) dx > 0 ? next() : prev();
+  });
+
+  buildDots();
+  upd();
+</script>
+</body>
+</html>

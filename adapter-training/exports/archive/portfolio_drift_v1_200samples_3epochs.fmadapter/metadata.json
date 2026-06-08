@@ -1,0 +1,10 @@
+{
+    "adapterIdentifier": "fmadapter-portfolio_drift-9799725",
+    "author": "FinancialAdapterPOC",
+    "baseModelSignature": "9799725ff8e851184037110b422d891ad3b92ec1",
+    "creatorDefined": {},
+    "description": "Portfolio drift detection adapter for on-device investment analysis. Classifies holdings as over/under/on-target and recommends rebalancing actions with tax-aware reasoning.",
+    "license": "",
+    "loraRank": 32,
+    "speculativeDecodingDraftTokenCount": 5
+}
